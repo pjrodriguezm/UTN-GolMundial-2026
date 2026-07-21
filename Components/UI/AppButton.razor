@@ -1,0 +1,86 @@
+@* ===================================================================
+   AppButton.razor
+   Botón reutilizable con variantes, tamaños e ícono opcional.
+   Renderiza <a> si Href tiene valor, o <button> en caso contrario.
+   El color del texto depende COMPLETAMENTE de AppButton.razor.css.
+=================================================================== *@
+
+@using Microsoft.AspNetCore.Components.Web
+
+@if (!string.IsNullOrEmpty(Href))
+{
+    <a href="@Href"
+       class="@CssClasses"
+       aria-disabled="@(Disabled ? "true" : "false")"
+       @onclick="HandleClickAsync"
+       @onclick:preventDefault="Disabled">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <span class="app-button-icon" aria-hidden="true">@Icon</span>
+        }
+        <span class="app-button-content">@ChildContent</span>
+    </a>
+}
+else
+{
+    <button type="@Type"
+            class="@CssClasses"
+            disabled="@Disabled"
+            @onclick="HandleClickAsync">
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <span class="app-button-icon" aria-hidden="true">@Icon</span>
+        }
+        <span class="app-button-content">@ChildContent</span>
+    </button>
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string Variant { get; set; } = "primary";
+    [Parameter] public string Size { get; set; } = "medium";
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public string Type { get; set; } = "button";
+    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string>
+            {
+                "app-button",
+                $"app-button-{Variant}",
+                $"app-button-{Size}"
+            };
+
+            if (Disabled)
+            {
+                classes.Add("app-button-disabled");
+            }
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+
+    private async Task HandleClickAsync(MouseEventArgs args)
+    {
+        if (Disabled)
+        {
+            return;
+        }
+
+        if (OnClick.HasDelegate)
+        {
+            await OnClick.InvokeAsync(args);
+        }
+    }
+}

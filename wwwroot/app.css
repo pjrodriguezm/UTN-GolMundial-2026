@@ -1,0 +1,65 @@
+/* ===================================================================
+   UTN GolMundial 2026 · app.css
+   Hoja de estilos principal. Importa el sistema de tema visual.
+=================================================================== */
+
+@import url('css/variables.css');
+@import url('css/theme.css');
+@import url('css/animations.css');
+@import url('css/responsive.css');
+
+/* ===================================================================
+   Compatibilidad mínima con Blazor Web App
+   (sin conservar estilos visuales por defecto que choquen con el tema)
+=================================================================== */
+
+/* Página de error de Blazor: se mantiene funcional pero sobria */
+#blazor-error-ui {
+    background: var(--color-black-card);
+    border-top: 3px solid var(--color-red-main);
+    color: var(--color-gray-light);
+    box-shadow: var(--shadow-lg);
+    bottom: 0;
+    display: none;
+    left: 0;
+    padding: var(--space-md) var(--space-lg);
+    position: fixed;
+    width: 100%;
+    z-index: var(--z-toast);
+    font-family: var(--font-main);
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    color: var(--color-red-main);
+    font-weight: var(--fw-semibold);
+    position: absolute;
+    right: var(--space-lg);
+    top: var(--space-md);
+}
+
+/* Resaltado de validación de formularios de Blazor, alineado a la paleta */
+.valid.modified:not([type="checkbox"]) {
+    outline: 1px solid var(--color-red-dark);
+}
+
+.invalid {
+    outline: 1px solid var(--color-red-main);
+}
+
+.validation-message {
+    color: var(--color-red-main);
+    font-size: var(--fs-sm);
+    display: block;
+    margin-top: var(--space-2xs);
+}
+
+/* Overlay de carga inicial de Blazor Web App (si el host lo requiere) */
+.loading-progress {
+    display: none;
+}
+
+/* Elimina el foco azul heredado de estilos por defecto del navegador/Bootstrap */
+:focus {
+    outline-color: var(--color-red-main);
+}

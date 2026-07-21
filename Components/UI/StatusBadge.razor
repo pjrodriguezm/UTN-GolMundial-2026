@@ -1,0 +1,45 @@
+@* ===================================================================
+   StatusBadge.razor
+   Badge reutilizable para mostrar estados de partidos, predicciones
+   y mensajes genéricos del sistema.
+=================================================================== *@
+
+<span class="@CssClasses">
+    @if (!string.IsNullOrEmpty(Icon))
+    {
+        <span class="status-badge-icon" aria-hidden="true">@Icon</span>
+    }
+    <span class="status-badge-text">@DisplayText</span>
+</span>
+
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public string Status { get; set; } = "default";
+    [Parameter] public string Size { get; set; } = "medium";
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private string DisplayText => string.IsNullOrEmpty(Text) ? Status : Text;
+
+    private string StatusSlug => (Status ?? "default").ToLowerInvariant().Replace("_", "-");
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string>
+            {
+                "status-badge",
+                $"status-badge-{Size}",
+                $"status-badge-{StatusSlug}"
+            };
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+}

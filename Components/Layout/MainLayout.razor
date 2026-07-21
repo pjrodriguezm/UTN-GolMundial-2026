@@ -1,0 +1,18 @@
+@* ===================================================================
+   MainLayout.razor
+   Layout público del sitio. Sin sidebar ni NavMenu por defecto de Blazor.
+   IMPORTANTE: si Header/Footer no están ya expuestos por tu _Imports.razor,
+   ajusta el "@using" de abajo al namespace raíz real de tu proyecto
+   (el mismo que usas en Program.cs).
+=================================================================== *@
+
+@inherits LayoutComponentBase
+@using GolMundial2026.Public.Components.Shared
+
+<Header />
+
+<main class="public-main">
+    @Body
+</main>
+
+<Footer />

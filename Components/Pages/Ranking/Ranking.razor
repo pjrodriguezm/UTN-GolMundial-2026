@@ -1,0 +1,267 @@
+@* ===================================================================
+   Ranking.razor
+   Ranking público de usuarios por saldo UTNGolCoin y aciertos.
+   Usa exclusivamente datos mock (sin backend todavía).
+=================================================================== *@
+
+@page "/ranking"
+
+@using System.Linq
+@using GolMundial2026.Public.Data.Mock
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Components.UI
+
+<div class="ranking-page">
+
+    @* ============================================================
+       1. ENCABEZADO DE PÁGINA
+    ============================================================ *@
+    <section class="ranking-header page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="Ranking UTNGolCoin"
+                          Title="Tabla de líderes"
+                          Subtitle="Consulta los usuarios con mejor saldo, más aciertos y mayor rendimiento en predicciones." />
+        </div>
+    </section>
+
+    @* ============================================================
+       2. ESTADÍSTICAS SUPERIORES
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="ranking-stats-grid">
+                <StatCard Icon="👥" Title="Total usuarios" Value="@rankingUsuarios.Count.ToString()" Variant="dark" />
+                <StatCard Icon="🪙" Title="Mayor saldo" Value="@($"{GetHighestBalance():0.00} UGC")" Variant="red" />
+                <StatCard Icon="🎯" Title="Más aciertos" Value="@GetMostHits().ToString()" Variant="default" />
+                <StatCard Icon="📈" Title="Mejor porcentaje" Value="@($"{GetBestPercentage():0.0}%")" Variant="dark" />
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       3. PODIO PRINCIPAL
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="Top 3" Title="Podio de predictores" Align="center" />
+
+            <div class="ranking-podium">
+                @foreach (var usuario in GetTopThree())
+                {
+                    <div class="ranking-podium-card @GetPodiumClass(usuario.Posicion)">
+                        <span class="ranking-position">#@usuario.Posicion</span>
+                        <p class="ranking-user-name">@usuario.Nombre</p>
+                        <p class="ranking-username">@($"@{usuario.Username}")</p>
+                        <p class="ranking-balance">@usuario.Saldo.ToString("0.00") UGC</p>
+                        <div class="ranking-metrics">
+                            <span>@usuario.PrediccionesRealizadas predicciones</span>
+                            <span>@usuario.Aciertos aciertos</span>
+                            <span>@usuario.PorcentajeAcierto.ToString("0.0")%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       4. PANEL DE FILTROS
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="ranking-filters-card">
+                <div class="ranking-filters-grid">
+                    <input type="search"
+                           class="ranking-search"
+                           placeholder="Buscar usuario o nombre..."
+                           @bind="searchTerm"
+                           @bind:event="oninput" />
+
+                    <select class="ranking-select" @bind="selectedOrder">
+                        <option value="POSICION">Posición</option>
+                        <option value="SALDO">Saldo</option>
+                        <option value="ACIERTOS">Aciertos</option>
+                        <option value="PORCENTAJE">Porcentaje de acierto</option>
+                        <option value="PREDICCIONES">Predicciones realizadas</option>
+                    </select>
+
+                    <AppButton Variant="ghost" Size="medium" OnClick="ClearFilters">Limpiar filtros</AppButton>
+                </div>
+            </div>
+
+            @{
+                var filteredRanking = GetFilteredRanking().ToList();
+            }
+
+            @* ========================================================
+               5. TABLA / LISTADO COMPLETO
+            ======================================================== *@
+            @if (filteredRanking.Count == 0)
+            {
+                <EmptyState Icon="🏆"
+                            Title="No se encontraron usuarios"
+                            Description="Prueba cambiando los filtros de búsqueda." />
+            }
+            else
+            {
+                <AppCard Title="Ranking completo" Icon="📋" Variant="ranking" CssClass="ranking-list-card">
+                    <ChildContent>
+                        <div class="ranking-table-wrapper">
+                            <table class="ranking-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pos</th>
+                                        <th>Usuario</th>
+                                        <th>Saldo</th>
+                                        <th>Predicciones</th>
+                                        <th>Aciertos</th>
+                                        <th>Porcentaje</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var usuario in filteredRanking)
+                                    {
+                                        <tr>
+                                            <td>#@usuario.Posicion</td>
+                                            <td class="ranking-user-cell">
+                                                <span class="ranking-user-name">@usuario.Nombre</span>
+                                                <span class="ranking-username">@($"@{usuario.Username}")</span>
+                                            </td>
+                                            <td>@usuario.Saldo.ToString("0.00") UGC</td>
+                                            <td>@usuario.PrediccionesRealizadas</td>
+                                            <td>@usuario.Aciertos</td>
+                                            <td>@usuario.PorcentajeAcierto.ToString("0.0")%</td>
+                                            <td>
+                                                <StatusBadge Text="@GetUserLevelText(usuario)"
+                                                             Status="@GetUserLevelStatus(usuario)"
+                                                             Size="small" />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </ChildContent>
+                    <Footer>
+                        <p class="ranking-note">
+                            UTNGolCoin es una moneda ficticia académica sin valor monetario real.
+                        </p>
+                    </Footer>
+                </AppCard>
+            }
+        </div>
+    </section>
+
+    @* ============================================================
+       8. ACCIONES INFERIORES
+    ============================================================ *@
+    <section class="page-section ranking-actions">
+        <div class="container ranking-actions-buttons">
+            <AppButton Href="/calendario" Variant="outline">Ver calendario</AppButton>
+            <AppButton Href="/estadisticas" Variant="outline">Ver estadísticas</AppButton>
+            <AppButton Href="/registro" Variant="primary">Crear cuenta</AppButton>
+        </div>
+    </section>
+
+</div>
+
+@code {
+    private List<RankingUsuarioDto> rankingUsuarios = new();
+
+    private string searchTerm = "";
+    private string selectedOrder = "POSICION";
+
+    protected override void OnInitialized()
+    {
+        rankingUsuarios = MockUtnGolCoinData.GetRanking();
+    }
+
+    private IEnumerable<RankingUsuarioDto> GetTopThree() =>
+        rankingUsuarios
+            .OrderBy(u => u.Posicion)
+            .Take(3);
+
+    private IEnumerable<RankingUsuarioDto> GetFilteredRanking()
+    {
+        var query = rankingUsuarios.Where(MatchesSearch);
+
+        return selectedOrder switch
+        {
+            "SALDO" => query.OrderByDescending(u => u.Saldo),
+            "ACIERTOS" => query.OrderByDescending(u => u.Aciertos),
+            "PORCENTAJE" => query.OrderByDescending(u => u.PorcentajeAcierto),
+            "PREDICCIONES" => query.OrderByDescending(u => u.PrediccionesRealizadas),
+            _ => query.OrderBy(u => u.Posicion)
+        };
+    }
+
+    private bool MatchesSearch(RankingUsuarioDto usuario)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return true;
+        }
+
+        var term = searchTerm.Trim().ToLowerInvariant();
+
+        return Contains(usuario.Username, term) || Contains(usuario.Nombre, term);
+    }
+
+    private static bool Contains(string? value, string term) =>
+        !string.IsNullOrEmpty(value) && value.ToLowerInvariant().Contains(term);
+
+    private void ClearFilters()
+    {
+        searchTerm = "";
+        selectedOrder = "POSICION";
+    }
+
+    private decimal GetHighestBalance() =>
+        rankingUsuarios.Count > 0 ? rankingUsuarios.Max(u => u.Saldo) : 0m;
+
+    private int GetMostHits() =>
+        rankingUsuarios.Count > 0 ? rankingUsuarios.Max(u => u.Aciertos) : 0;
+
+    private decimal GetBestPercentage() =>
+        rankingUsuarios.Count > 0 ? rankingUsuarios.Max(u => u.PorcentajeAcierto) : 0m;
+
+    private string GetUserLevelText(RankingUsuarioDto usuario)
+    {
+        if (usuario.PorcentajeAcierto >= 70)
+        {
+            return "Experto";
+        }
+
+        if (usuario.PorcentajeAcierto >= 40)
+        {
+            return "Competitivo";
+        }
+
+        return "En progreso";
+    }
+
+    private string GetUserLevelStatus(RankingUsuarioDto usuario)
+    {
+        if (usuario.PorcentajeAcierto >= 70)
+        {
+            return "success";
+        }
+
+        if (usuario.PorcentajeAcierto >= 40)
+        {
+            return "warning";
+        }
+
+        return "default";
+    }
+
+    private string GetPodiumClass(int posicion) =>
+        posicion switch
+        {
+            1 => "ranking-podium-first",
+            2 => "ranking-podium-second",
+            3 => "ranking-podium-third",
+            _ => ""
+        };
+}

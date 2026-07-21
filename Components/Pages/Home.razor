@@ -1,0 +1,200 @@
+@* ===================================================================
+   Home.razor
+   Página pública principal: hero, estadísticas rápidas, partidos
+   destacados, sección UTNGolCoin, ranking preview y CTA final.
+   Usa exclusivamente datos mock (sin backend todavía).
+=================================================================== *@
+
+@page "/"
+
+@using System.Linq
+@using GolMundial2026.Public.Data.Mock
+@using GolMundial2026.Public.Models.Tournament
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Models.Enums
+@using GolMundial2026.Public.Components.UI
+
+<div class="home-page">
+
+    @* ============================================================
+       1. HERO PRINCIPAL
+    ============================================================ *@
+    <section class="home-hero">
+        <div class="container home-hero-content">
+            <span class="home-hero-eyebrow">GolMundial2026</span>
+            <h1 class="home-hero-title">Vive la emoción del Mundial 2026</h1>
+            <p class="home-hero-subtitle">
+                Consulta partidos, revisa estadísticas, predice resultados y compite con UTNGolCoin.
+            </p>
+            <div class="home-hero-actions">
+                <AppButton Href="/calendario" Variant="primary" Size="large">Ver calendario</AppButton>
+                <AppButton Href="/registro" Variant="outline" Size="large">Crear cuenta</AppButton>
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       2. ESTADÍSTICAS RÁPIDAS
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="El torneo en números" Title="Un vistazo rápido" Align="center" />
+
+            <div class="home-stats-grid">
+                <StatCard Icon="🏆" Title="Selecciones" Value="48" Variant="red" />
+                <StatCard Icon="🌐" Title="Grupos" Value="12" Variant="dark" />
+                <StatCard Icon="⚽" Title="Partidos" Value="104" Variant="default" />
+                <StatCard Icon="🪙" Title="Bono de bienvenida" Value="10 UGC" Subtitle="Para cada usuario nuevo" Variant="red" />
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       3. PARTIDOS DESTACADOS
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="Próximamente" Title="Partidos destacados"
+                          Subtitle="Los encuentros más cercanos del Mundial 2026." />
+
+            @if (_partidosDestacados.Count > 0)
+            {
+                <div class="featured-matches-grid">
+                    @foreach (var partido in _partidosDestacados)
+                    {
+                        <MatchCard Partido="partido"
+                                   Cuotas="_cuotasPorDefecto"
+                                   ShowActions="true"
+                                   ShowDetailButton="true"
+                                   ShowPredictionButton="true" />
+                    }
+                </div>
+            }
+            else
+            {
+                <EmptyState Icon="⚽"
+                            Title="No hay partidos próximos"
+                            Description="Vuelve pronto para ver los próximos encuentros del torneo." />
+            }
+
+            <div class="home-section-action">
+                <AppButton Href="/calendario" Variant="outline">Ver calendario completo</AppButton>
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       4. SECCIÓN UTNGOLCOIN
+    ============================================================ *@
+    <section class="page-section utncoin-section">
+        <div class="container utncoin-grid">
+            <div class="utncoin-info">
+                <SectionTitle Eyebrow="Economía del juego" Title="¿Qué es UTNGolCoin?" />
+                <p class="utncoin-text">
+                    UTNGolCoin (UGC) es la moneda ficticia académica del proyecto GolMundial2026.
+                    Cada usuario nuevo recibe <strong>10 UGC</strong> de bienvenida para comenzar
+                    a predecir resultados de los partidos del Mundial.
+                </p>
+                <ul class="utncoin-list">
+                    <li>Moneda ficticia de uso exclusivamente académico.</li>
+                    <li>Los nuevos usuarios reciben 10 UGC al registrarse.</li>
+                    <li>Se utiliza para realizar predicciones Local / Empate / Visitante.</li>
+                    <li>No tiene valor monetario real ni es intercambiable.</li>
+                </ul>
+            </div>
+
+            <div class="utncoin-wallet">
+                <WalletSummaryCard Wallet="_wallet"
+                                    UserName="@MockDataConstants.DemoNombre"
+                                    PrediccionesRealizadas="_prediccionesRealizadas"
+                                    Aciertos="_prediccionesGanadas"
+                                    ShowActions="true" />
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       5. RANKING PREVIEW
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="Competencia" Title="Ranking de predictores"
+                          Subtitle="Los usuarios con más aciertos y saldo acumulado." />
+
+            @if (_rankingTop5.Count > 0)
+            {
+                <div class="ranking-preview">
+                    <ul class="ranking-preview-list">
+                        @foreach (var usuario in _rankingTop5)
+                        {
+                            <li class="ranking-preview-item">
+                                <span class="ranking-preview-position">#@usuario.Posicion</span>
+                                <div class="ranking-preview-user">
+                                    <span class="ranking-preview-name">@usuario.Nombre</span>
+                                    <span class="ranking-preview-username">@($"@{usuario.Username}")</span>
+                                </div>
+                                <span class="ranking-preview-saldo">@usuario.Saldo.ToString("0.00") UGC</span>
+                                <span class="ranking-preview-aciertos">@usuario.Aciertos aciertos</span>
+                                <span class="ranking-preview-pct">@usuario.PorcentajeAcierto.ToString("0.0")%</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <EmptyState Icon="🏅"
+                            Title="Aún no hay ranking disponible"
+                            Description="Sé el primero en registrar tus predicciones." />
+            }
+
+            <div class="home-section-action">
+                <AppButton Href="/ranking" Variant="outline">Ver ranking completo</AppButton>
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       6. CTA FINAL
+    ============================================================ *@
+    <section class="page-section home-cta">
+        <div class="container home-cta-content">
+            <h2 class="home-cta-title">¿Listo para demostrar tus predicciones?</h2>
+            <div class="home-cta-actions">
+                <AppButton Href="/login" Variant="primary" Size="large">Iniciar sesión</AppButton>
+                <AppButton Href="/registro" Variant="outline" Size="large">Registrarme</AppButton>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+@code {
+    private List<PartidoDto> _partidosDestacados = new();
+    private CuotasPartidoDto _cuotasPorDefecto = new();
+    private List<RankingUsuarioDto> _rankingTop5 = new();
+    private WalletDto? _wallet;
+    private int _prediccionesRealizadas;
+    private int _prediccionesGanadas;
+
+    protected override void OnInitialized()
+    {
+        _partidosDestacados = MockTournamentData.GetPartidos()
+            .Where(p => p.Estado == "PROGRAMADO" || p.Estado == "EN_JUEGO")
+            .Take(3)
+            .ToList();
+
+        _cuotasPorDefecto = MockUtnGolCoinData.GetCuotasPorDefecto();
+
+        _rankingTop5 = MockUtnGolCoinData.GetRanking()
+            .OrderBy(r => r.Posicion)
+            .Take(5)
+            .ToList();
+
+        _wallet = MockUtnGolCoinData.GetWallet();
+
+        var predicciones = MockUtnGolCoinData.GetPredicciones();
+        _prediccionesRealizadas = predicciones.Count;
+        _prediccionesGanadas = predicciones.Count(p => p.Estado == EstadoPrediccion.GANADA);
+    }
+}

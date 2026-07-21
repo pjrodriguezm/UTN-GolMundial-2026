@@ -1,0 +1,55 @@
+@* ===================================================================
+   EmptyState.razor
+   Estado vacío reutilizable: ícono, título, descripción, acción opcional
+   y contenido adicional opcional.
+=================================================================== *@
+
+<div class="@CssClasses">
+    <div class="empty-state-icon" aria-hidden="true">@Icon</div>
+
+    <h3 class="empty-state-title">@Title</h3>
+
+    @if (!string.IsNullOrEmpty(Description))
+    {
+        <p class="empty-state-description">@Description</p>
+    }
+
+    @if (!string.IsNullOrEmpty(ActionText) && !string.IsNullOrEmpty(ActionHref))
+    {
+        <div class="empty-state-action">
+            <AppButton Href="@ActionHref" Variant="primary">@ActionText</AppButton>
+        </div>
+    }
+
+    @if (ChildContent is not null)
+    {
+        <div class="empty-state-extra">
+            @ChildContent
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "⚽";
+    [Parameter] public string Title { get; set; } = "No hay información disponible";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string? ActionText { get; set; }
+    [Parameter] public string? ActionHref { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string> { "empty-state" };
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+}

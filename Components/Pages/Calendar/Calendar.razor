@@ -1,0 +1,189 @@
+@* ===================================================================
+   Calendar.razor
+   Calendario público de partidos: estadísticas, filtros y listado.
+   Usa exclusivamente datos mock (sin backend todavía).
+=================================================================== *@
+
+@page "/calendario"
+
+@using System.Linq
+@using GolMundial2026.Public.Data.Mock
+@using GolMundial2026.Public.Models.Tournament
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Components.UI
+
+<div class="calendar-page">
+
+    @* ============================================================
+       1. ENCABEZADO DE PÁGINA
+    ============================================================ *@
+    <section class="calendar-header page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="Calendario oficial"
+                          Title="Partidos del Mundial 2026"
+                          Subtitle="Consulta fechas, sedes, grupos, estados y próximos encuentros del torneo." />
+        </div>
+    </section>
+
+    @* ============================================================
+       2. ESTADÍSTICAS SUPERIORES
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="calendar-stats-grid">
+                <StatCard Icon="📋" Title="Total partidos" Value="@TotalPartidos.ToString()" Variant="default" />
+                <StatCard Icon="🕒" Title="Programados" Value="@TotalProgramados.ToString()" Variant="dark" />
+                <StatCard Icon="🔴" Title="En juego" Value="@TotalEnJuego.ToString()" Variant="red" />
+                <StatCard Icon="✅" Title="Finalizados" Value="@TotalFinalizados.ToString()" Variant="dark" />
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       3. PANEL DE FILTROS
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="calendar-filters-card">
+                <div class="calendar-filters-grid">
+                    <input type="search"
+                           class="calendar-search"
+                           placeholder="Buscar selección, sede, ciudad o país..."
+                           @bind="_searchTerm"
+                           @bind:event="oninput" />
+
+                    <select class="calendar-select" @bind="_selectedGroup">
+                        <option value="TODOS">Todos los grupos</option>
+                        @foreach (var grupo in _grupos)
+                        {
+                            <option value="@grupo.Codigo">Grupo @grupo.Codigo</option>
+                        }
+                    </select>
+
+                    <select class="calendar-select" @bind="_selectedStatus">
+                        <option value="TODOS">Todos los estados</option>
+                        <option value="PROGRAMADO">PROGRAMADO</option>
+                        <option value="EN_JUEGO">EN_JUEGO</option>
+                        <option value="FINALIZADO">FINALIZADO</option>
+                    </select>
+
+                    <div class="calendar-clear-action">
+                        <AppButton Variant="ghost" Size="medium" OnClick="ClearFilters">Limpiar filtros</AppButton>
+                    </div>
+                </div>
+            </div>
+
+            <p class="calendar-results-info">
+                Mostrando @FilteredMatches.Count de @TotalPartidos partidos
+            </p>
+
+            @* ========================================================
+               4. LISTA DE PARTIDOS
+            ======================================================== *@
+            @if (FilteredMatches.Count > 0)
+            {
+                <div class="calendar-matches-grid">
+                    @foreach (var partido in FilteredMatches)
+                    {
+                        <MatchCard Partido="partido"
+                                   Cuotas="_cuotasPorDefecto"
+                                   ShowActions="true"
+                                   ShowDetailButton="true"
+                                   ShowPredictionButton="true" />
+                    }
+                </div>
+            }
+            else
+            {
+                @* ====================================================
+                   5. ESTADO VACÍO
+                ==================================================== *@
+                <EmptyState Icon="🔎"
+                            Title="No se encontraron partidos"
+                            Description="Prueba cambiando los filtros de búsqueda." />
+            }
+        </div>
+    </section>
+
+    @* ============================================================
+       6. ACCIONES INFERIORES
+    ============================================================ *@
+    <section class="page-section calendar-actions">
+        <div class="container calendar-actions-card">
+            <AppButton Href="/posiciones" Variant="outline">Ver posiciones</AppButton>
+            <AppButton Href="/estadisticas" Variant="outline">Ver estadísticas</AppButton>
+            <AppButton Href="/ranking" Variant="outline">Ver ranking</AppButton>
+        </div>
+    </section>
+
+</div>
+
+@code {
+    private List<PartidoDto> _todosPartidos = new();
+    private List<GrupoDto> _grupos = new();
+    private CuotasPartidoDto _cuotasPorDefecto = new();
+
+    private string _searchTerm = "";
+    private string _selectedGroup = "TODOS";
+    private string _selectedStatus = "TODOS";
+
+    protected override void OnInitialized()
+    {
+        _todosPartidos = MockTournamentData.GetPartidos();
+        _grupos = MockTournamentData.GetGrupos();
+        _cuotasPorDefecto = MockUtnGolCoinData.GetCuotasPorDefecto();
+    }
+
+    private int TotalPartidos => _todosPartidos.Count;
+
+    private int TotalProgramados =>
+        _todosPartidos.Count(p => p.Estado == "PROGRAMADO");
+
+    private int TotalEnJuego =>
+        _todosPartidos.Count(p => p.Estado == "EN_JUEGO");
+
+    private int TotalFinalizados =>
+        _todosPartidos.Count(p => p.Estado == "FINALIZADO");
+
+    private List<PartidoDto> FilteredMatches =>
+        _todosPartidos
+            .Where(MatchesSearch)
+            .Where(MatchesGroup)
+            .Where(MatchesStatus)
+            .OrderBy(p => p.FechaHoraUtc)
+            .ToList();
+
+    private bool MatchesSearch(PartidoDto partido)
+    {
+        if (string.IsNullOrWhiteSpace(_searchTerm))
+        {
+            return true;
+        }
+
+        var term = _searchTerm.Trim().ToLowerInvariant();
+
+        return Contains(partido.SeleccionLocalNombre, term)
+            || Contains(partido.SeleccionVisitanteNombre, term)
+            || Contains(partido.SeleccionLocalCodigo, term)
+            || Contains(partido.SeleccionVisitanteCodigo, term)
+            || Contains(partido.SedeNombre, term)
+            || Contains(partido.Ciudad, term)
+            || Contains(partido.Pais, term);
+    }
+
+    private bool MatchesGroup(PartidoDto partido) =>
+        _selectedGroup == "TODOS" || partido.Grupo == _selectedGroup;
+
+    private bool MatchesStatus(PartidoDto partido) =>
+        _selectedStatus == "TODOS" || partido.Estado == _selectedStatus;
+
+    private static bool Contains(string? value, string term) =>
+        !string.IsNullOrEmpty(value) && value.ToLowerInvariant().Contains(term);
+
+    private void ClearFilters()
+    {
+        _searchTerm = "";
+        _selectedGroup = "TODOS";
+        _selectedStatus = "TODOS";
+    }
+}

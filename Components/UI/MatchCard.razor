@@ -1,0 +1,132 @@
+@* ===================================================================
+   MatchCard.razor
+   Tarjeta de partido: equipos, marcador, cuotas y acciones.
+=================================================================== *@
+
+@using GolMundial2026.Public.Models.Tournament
+@using GolMundial2026.Public.Models.UTNGolCoin
+
+<div class="@CssClasses">
+    @if (Partido is null)
+    {
+        <p class="match-card-empty">Partido no disponible</p>
+    }
+    else
+    {
+        <div class="match-card-header">
+            <span class="match-card-number">Partido #@Partido.NumeroPartidoFifa</span>
+            <StatusBadge Status="@Partido.Estado" Size="small" />
+        </div>
+
+        <div class="match-card-meta">
+            <span class="match-card-fase">@Partido.Fase</span>
+            @if (!string.IsNullOrEmpty(Partido.Grupo))
+            {
+                <span class="match-card-grupo">Grupo @Partido.Grupo</span>
+            }
+        </div>
+
+        <div class="match-card-teams">
+            <div class="match-card-team">
+                <span class="match-card-team-code">@Partido.SeleccionLocalCodigo</span>
+                <span class="match-card-team-name">@Partido.SeleccionLocalNombre</span>
+            </div>
+
+            <div class="match-card-vs">
+                @if (MostrarMarcador)
+                {
+                    <span class="match-card-score">@Partido.GolesLocal - @Partido.GolesVisitante</span>
+                }
+                else
+                {
+                    <span class="match-card-vs-text">VS</span>
+                }
+            </div>
+
+            <div class="match-card-team">
+                <span class="match-card-team-code">@Partido.SeleccionVisitanteCodigo</span>
+                <span class="match-card-team-name">@Partido.SeleccionVisitanteNombre</span>
+            </div>
+        </div>
+
+        <div class="match-card-info">
+            <span class="match-card-info-item">@Partido.FechaHoraEcuador.ToString("dd MMM yyyy, HH:mm")</span>
+            <span class="match-card-info-item">@Partido.SedeNombre</span>
+            <span class="match-card-info-item">@Partido.Ciudad, @Partido.Pais</span>
+        </div>
+
+        @if (Cuotas is not null)
+        {
+            <div class="match-card-odds">
+                <div class="match-card-odds-item">
+                    <span class="match-card-odds-label">Local</span>
+                    <span class="match-card-odds-value">@Cuotas.Local.ToString("0.00")</span>
+                </div>
+                <div class="match-card-odds-item">
+                    <span class="match-card-odds-label">Empate</span>
+                    <span class="match-card-odds-value">@Cuotas.Empate.ToString("0.00")</span>
+                </div>
+                <div class="match-card-odds-item">
+                    <span class="match-card-odds-label">Visitante</span>
+                    <span class="match-card-odds-value">@Cuotas.Visitante.ToString("0.00")</span>
+                </div>
+            </div>
+        }
+
+        @if (ShowActions)
+        {
+            <div class="match-card-actions">
+                @if (ShowDetailButton)
+                {
+                    <AppButton Href="@DetalleHref" Variant="outline" Size="small">Ver detalle</AppButton>
+                }
+                @if (ShowPredictionButton && !EsFinalizado)
+                {
+                    <AppButton Href="@PronosticoHref" Variant="primary" Size="small">Pronosticar</AppButton>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public PartidoDto? Partido { get; set; }
+    [Parameter] public CuotasPartidoDto? Cuotas { get; set; }
+    [Parameter] public bool ShowActions { get; set; } = true;
+    [Parameter] public bool ShowPredictionButton { get; set; } = true;
+    [Parameter] public bool ShowDetailButton { get; set; } = true;
+    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter] public string? DetailHref { get; set; }
+    [Parameter] public string? PredictionHref { get; set; }
+
+    private bool EsFinalizado =>
+        Partido is not null && Partido.Estado == "FINALIZADO";
+
+    private bool MostrarMarcador =>
+        Partido is not null && (Partido.Estado == "FINALIZADO" || Partido.Estado == "EN_JUEGO");
+
+    private string DetalleHref =>
+        !string.IsNullOrEmpty(DetailHref)
+            ? DetailHref!
+            : Partido is not null ? $"/partidos/{Partido.Id}" : "/partidos";
+
+    private string PronosticoHref =>
+        !string.IsNullOrEmpty(PredictionHref)
+            ? PredictionHref!
+            : Partido is not null ? $"/predicciones?partidoId={Partido.Id}" : "/predicciones";
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string> { "match-card" };
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+}

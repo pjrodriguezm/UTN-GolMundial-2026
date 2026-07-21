@@ -1,0 +1,291 @@
+/* ===================================================================
+   Ranking.razor.css
+   Ranking público: estadísticas, podio, filtros y listado completo
+=================================================================== */
+
+.ranking-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.ranking-header {
+    padding-bottom: var(--space-sm);
+}
+
+/* ================================================================
+   2. ESTADÍSTICAS SUPERIORES
+================================================================ */
+.ranking-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+}
+
+/* ================================================================
+   3. PODIO PRINCIPAL
+================================================================ */
+.ranking-podium {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    gap: var(--space-lg);
+}
+
+.ranking-podium-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-xs);
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.ranking-podium-card:hover {
+    transform: translateY(-4px);
+}
+
+.ranking-position {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-black);
+}
+
+.ranking-user-name {
+    color: var(--color-white);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    margin: 0;
+}
+
+.ranking-username {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    margin: 0;
+}
+
+.ranking-balance {
+    color: var(--color-red-main);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-black);
+    margin: var(--space-2xs) 0;
+}
+
+.ranking-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    color: var(--color-gray-light);
+    font-size: var(--fs-xs);
+}
+
+/* Primer lugar: más destacado */
+.ranking-podium-first {
+    order: 2;
+    border-color: var(--color-red-main);
+    background: linear-gradient(160deg, var(--color-black-card) 55%, rgba(229, 9, 20, 0.14));
+    box-shadow: var(--shadow-lg), var(--shadow-red);
+    padding: var(--space-xl) var(--space-lg);
+    transform: scale(1.05);
+}
+
+.ranking-podium-first .ranking-position {
+    color: var(--color-red-main);
+    font-size: var(--fs-2xl);
+}
+
+.ranking-podium-first .ranking-balance {
+    font-size: var(--fs-xl);
+}
+
+/* Segundo lugar */
+.ranking-podium-second {
+    order: 1;
+    border-color: var(--color-gray-muted);
+}
+
+/* Tercer lugar */
+.ranking-podium-third {
+    order: 3;
+    border-color: var(--color-gray-dark);
+}
+
+/* ================================================================
+   4. PANEL DE FILTROS
+================================================================ */
+.ranking-filters-card {
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    margin-bottom: var(--space-lg);
+}
+
+.ranking-filters-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.ranking-search,
+.ranking-select {
+    width: 100%;
+    border-color: rgba(229, 9, 20, 0.28);
+}
+
+.ranking-search:hover,
+.ranking-select:hover {
+    border-color: rgba(229, 9, 20, 0.5);
+}
+
+/* ================================================================
+   5. LISTADO COMPLETO
+================================================================ */
+.ranking-list-card ::deep .app-card-body {
+    padding: 0;
+}
+
+.ranking-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.ranking-table thead {
+    background-color: var(--color-black-secondary);
+}
+
+.ranking-table th {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: left;
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 2px solid var(--color-red-main);
+    white-space: nowrap;
+}
+
+.ranking-table td {
+    color: var(--color-gray-light);
+    font-size: var(--fs-sm);
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 1px solid var(--color-gray-dark);
+    white-space: nowrap;
+}
+
+.ranking-table tbody tr {
+    transition: background-color var(--transition-fast);
+}
+
+.ranking-table tbody tr:hover {
+    background-color: rgba(229, 9, 20, 0.06);
+}
+
+.ranking-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ranking-user-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ranking-user-cell .ranking-user-name {
+    font-size: var(--fs-sm);
+}
+
+.ranking-note {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    font-style: italic;
+    margin: 0;
+}
+
+/* ================================================================
+   8. ACCIONES INFERIORES
+================================================================ */
+.ranking-actions {
+    border-top: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-secondary);
+}
+
+.ranking-actions-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+@media (max-width: 992px) {
+    .ranking-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ranking-filters-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ranking-filters-grid ::deep .app-button {
+        grid-column: span 2;
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .ranking-podium {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+    }
+
+    .ranking-podium-first,
+    .ranking-podium-second,
+    .ranking-podium-third {
+        order: initial;
+        transform: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .ranking-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ranking-filters-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ranking-filters-card {
+        padding: var(--space-md);
+    }
+
+    .ranking-actions-buttons {
+        flex-direction: column;
+    }
+
+    .ranking-actions-buttons ::deep .app-button {
+        width: 100%;
+    }
+}

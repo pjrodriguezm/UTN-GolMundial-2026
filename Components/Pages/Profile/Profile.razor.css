@@ -1,0 +1,242 @@
+/* ===================================================================
+   Profile.razor.css
+   Perfil de usuario: tarjeta principal, billetera, estadísticas y
+   nota de modo demo
+=================================================================== */
+
+.profile-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-header {
+    padding-bottom: var(--space-sm);
+}
+
+.profile-guest-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-top: var(--space-sm);
+}
+
+/* ================================================================
+   B + C. TARJETA PRINCIPAL + BILLETERA
+================================================================ */
+.profile-main-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+    gap: var(--space-lg);
+}
+
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-md);
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-red-main);
+    border-radius: var(--radius-xl);
+    padding: var(--space-2xl) var(--space-xl);
+    box-shadow: var(--shadow-lg), var(--shadow-red);
+}
+
+.profile-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-red-main), var(--color-red-dark));
+    box-shadow: var(--shadow-red);
+}
+
+.profile-avatar-text {
+    color: var(--color-white);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-black);
+    letter-spacing: 0.02em;
+}
+
+.profile-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.profile-user-name {
+    color: var(--color-white);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-bold);
+    margin: 0;
+}
+
+.profile-username {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-sm);
+    margin: 0;
+}
+
+.profile-badges {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+}
+
+/* ---------- Grid de detalles ---------- */
+.profile-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+    width: 100%;
+    margin-top: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-gray-dark);
+}
+
+.profile-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background-color: var(--color-black-secondary);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+    text-align: left;
+}
+
+.profile-detail-label {
+    color: var(--color-gray-muted);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.profile-detail-value {
+    color: var(--color-gray-light);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    word-break: break-word;
+}
+
+/* ---------- Billetera ---------- */
+.profile-wallet-section {
+    display: flex;
+    justify-content: center;
+}
+
+/* ================================================================
+   D. ESTADÍSTICAS DE ACTIVIDAD
+================================================================ */
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+}
+
+/* ================================================================
+   E. INFORMACIÓN ACADÉMICA
+================================================================ */
+.profile-demo-card {
+    background-color: var(--color-black-card);
+    border: 1px dashed var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    text-align: center;
+}
+
+.profile-demo-title {
+    color: var(--color-white);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    margin: 0 0 var(--space-xs);
+}
+
+.profile-demo-text {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-relaxed);
+    max-width: 640px;
+    margin: 0 auto var(--space-2xs);
+}
+
+.profile-demo-text:last-child {
+    font-style: italic;
+    font-size: var(--fs-xs);
+    margin-bottom: 0;
+}
+
+/* ================================================================
+   F. ACCIONES + G. CERRAR SESIÓN
+================================================================ */
+.profile-actions {
+    border-top: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.profile-actions-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.profile-logout-section {
+    display: flex;
+    justify-content: center;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+@media (max-width: 992px) {
+    .profile-main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .profile-card {
+        padding: var(--space-xl) var(--space-lg);
+    }
+
+    .profile-avatar {
+        width: 76px;
+        height: 76px;
+    }
+
+    .profile-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-guest-actions,
+    .profile-actions-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .profile-guest-actions ::deep .app-button,
+    .profile-actions-buttons ::deep .app-button,
+    .profile-logout-section ::deep .app-button {
+        width: 100%;
+    }
+}

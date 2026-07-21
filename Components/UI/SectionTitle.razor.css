@@ -1,0 +1,105 @@
+/* ===================================================================
+   SectionTitle.razor.css
+   Encabezado de sección: eyebrow, título y subtítulo
+=================================================================== */
+
+.section-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xl);
+}
+
+.section-title-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    align-self: flex-start;
+    color: var(--color-red-main);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+.section-title-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--color-red-main), var(--color-red-dark));
+}
+
+.section-title-heading {
+    color: var(--color-white);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-black);
+    letter-spacing: -0.02em;
+    line-height: var(--lh-tight);
+    margin: 0;
+}
+
+.section-title-subtitle {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-regular);
+    line-height: var(--lh-relaxed);
+    margin: 0;
+    max-width: 640px;
+}
+
+/* ---------- Alineación ---------- */
+.section-title-left {
+    align-items: flex-start;
+    text-align: left;
+}
+
+.section-title-center {
+    align-items: center;
+    text-align: center;
+}
+
+.section-title-center .section-title-eyebrow {
+    align-self: center;
+}
+
+.section-title-center .section-title-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.section-title-right {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.section-title-right .section-title-eyebrow {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.section-title-right .section-title-subtitle {
+    margin-left: auto;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .section-title-heading {
+        font-size: var(--fs-xl);
+    }
+
+    .section-title-subtitle {
+        font-size: var(--fs-base);
+    }
+}
+
+@media (max-width: 576px) {
+    .section-title {
+        margin-bottom: var(--space-lg);
+    }
+
+    .section-title-heading {
+        font-size: var(--fs-lg);
+    }
+}

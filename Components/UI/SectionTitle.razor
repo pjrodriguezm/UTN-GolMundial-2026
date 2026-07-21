@@ -1,0 +1,46 @@
+@* ===================================================================
+   SectionTitle.razor
+   Encabezado reutilizable para secciones (eyebrow + título + subtítulo).
+=================================================================== *@
+
+<div class="@CssClasses">
+    @if (!string.IsNullOrEmpty(Eyebrow))
+    {
+        <span class="section-title-eyebrow">@Eyebrow</span>
+    }
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <h2 class="section-title-heading">@Title</h2>
+    }
+    @if (!string.IsNullOrEmpty(Subtitle))
+    {
+        <p class="section-title-subtitle">@Subtitle</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Eyebrow { get; set; } = "";
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Subtitle { get; set; } = "";
+    [Parameter] public string Align { get; set; } = "left";
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string>
+            {
+                "section-title",
+                $"section-title-{Align}"
+            };
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+}

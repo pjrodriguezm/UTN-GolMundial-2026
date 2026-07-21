@@ -1,0 +1,44 @@
+/* ===================================================================
+   MainLayout.razor.css
+   Layout público: sin sidebar, fondo oscuro heredado, espacio de
+   contenido consistente. El Footer siempre queda al fondo gracias a
+   que <body> es una columna flex (ver theme.css) y este <main> crece
+   para ocupar el espacio restante.
+=================================================================== */
+
+.public-main {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding-top: var(--space-2xl);
+    padding-bottom: var(--space-2xl);
+}
+
+@media (max-width: 1200px) {
+    .public-main {
+        padding-top: var(--space-xl);
+        padding-bottom: var(--space-xl);
+    }
+}
+
+@media (max-width: 992px) {
+    .public-main {
+        padding-top: var(--space-lg);
+        padding-bottom: var(--space-lg);
+    }
+}
+
+@media (max-width: 768px) {
+    .public-main {
+        padding-top: var(--space-lg);
+        padding-bottom: var(--space-lg);
+    }
+}
+
+@media (max-width: 576px) {
+    .public-main {
+        padding-top: var(--space-md);
+        padding-bottom: var(--space-md);
+    }
+}

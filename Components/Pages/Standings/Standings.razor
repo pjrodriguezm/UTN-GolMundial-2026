@@ -1,0 +1,199 @@
+@* ===================================================================
+   Standings.razor
+   Tablas de posiciones por grupo del Mundial 2026.
+   Usa exclusivamente datos mock (sin backend todavía).
+=================================================================== *@
+
+@page "/posiciones"
+
+@using System.Linq
+@using GolMundial2026.Public.Data.Mock
+@using GolMundial2026.Public.Models.Tournament
+@using GolMundial2026.Public.Components.UI
+
+<div class="standings-page">
+
+    @* ============================================================
+       1. ENCABEZADO DE PÁGINA
+    ============================================================ *@
+    <section class="standings-header page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="Tablas de posiciones"
+                          Title="Posiciones por grupo"
+                          Subtitle="Consulta puntos, goles, diferencia y rendimiento de cada selección." />
+        </div>
+    </section>
+
+    @* ============================================================
+       2. ESTADÍSTICAS SUPERIORES
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="standings-stats-grid">
+                <StatCard Icon="🌐" Title="Grupos" Value="@grupos.Count.ToString()" Variant="dark" />
+                <StatCard Icon="🏆" Title="Selecciones" Value="@posiciones.Count.ToString()" Variant="default" />
+                <StatCard Icon="⭐" Title="Mejor puntaje" Value="@GetBestPoints().ToString()" Variant="red" />
+                <StatCard Icon="📈" Title="Mejor diferencia de gol" Value="@GetBestGoalDifference().ToString()" Variant="dark" />
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       3. FILTROS DE GRUPO
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="standings-filter-card">
+                <div class="standings-filter-list">
+                    <AppButton Variant="@GetGroupButtonVariant("TODOS")"
+                               Size="small"
+                               CssClass="@GetGroupButtonClass("TODOS")"
+                               OnClick="@(() => SetGroupFilter("TODOS"))">
+                        Todos
+                    </AppButton>
+
+                    @foreach (var grupo in grupos)
+                    {
+                        <AppButton Variant="@GetGroupButtonVariant(grupo.Codigo)"
+                                   Size="small"
+                                   CssClass="@GetGroupButtonClass(grupo.Codigo)"
+                                   OnClick="@(() => SetGroupFilter(grupo.Codigo))">
+                            Grupo @grupo.Codigo
+                        </AppButton>
+                    }
+                </div>
+            </div>
+
+            @* ========================================================
+               4. y 5. TABLAS DE POSICIONES POR GRUPO
+            ======================================================== *@
+            @if (posiciones.Count == 0)
+            {
+                <EmptyState Icon="📊"
+                            Title="No hay posiciones disponibles"
+                            Description="Aún no se han cargado datos de posiciones." />
+            }
+            else
+            {
+                <div class="standings-groups-grid">
+                    @foreach (var grupo in GetFilteredGroups())
+                    {
+                        <AppCard Title="@($"Grupo {grupo.Codigo}")"
+                                 Variant="default"
+                                 Hoverable="false"
+                                 CssClass="standings-group-card">
+                            <ChildContent>
+                                <div class="standings-table-wrapper">
+                                    <table class="standings-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Pos</th>
+                                                <th>Selección</th>
+                                                <th>PJ</th>
+                                                <th>PG</th>
+                                                <th>PE</th>
+                                                <th>PP</th>
+                                                <th>GF</th>
+                                                <th>GC</th>
+                                                <th>DG</th>
+                                                <th>Pts</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var pos in GetPositionsByGroup(grupo.Codigo))
+                                            {
+                                                <tr class="@GetRowClass(pos.Posicion)">
+                                                    <td class="standings-position">@pos.Posicion</td>
+                                                    <td class="standings-team">
+                                                        <span class="standings-team-code">@pos.CodigoFifa</span>
+                                                        <span class="standings-team-name">@pos.SeleccionNombre</span>
+                                                        @if (pos.Posicion <= 2)
+                                                        {
+                                                            <span class="standings-qualified">Clasificado</span>
+                                                        }
+                                                    </td>
+                                                    <td>@pos.Pj</td>
+                                                    <td>@pos.Pg</td>
+                                                    <td>@pos.Pe</td>
+                                                    <td>@pos.Pp</td>
+                                                    <td>@pos.Gf</td>
+                                                    <td>@pos.Gc</td>
+                                                    <td>@pos.Dg</td>
+                                                    <td class="standings-points">@pos.Pts</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </ChildContent>
+                            <Footer>
+                                <p class="standings-note">
+                                    Las posiciones son datos mock temporales para diseño del frontend.
+                                </p>
+                            </Footer>
+                        </AppCard>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    @* ============================================================
+       7. ACCIONES INFERIORES
+    ============================================================ *@
+    <section class="page-section standings-actions">
+        <div class="container standings-actions-buttons">
+            <AppButton Href="/calendario" Variant="outline">Ver calendario</AppButton>
+            <AppButton Href="/estadisticas" Variant="outline">Ver estadísticas</AppButton>
+            <AppButton Href="/ranking" Variant="outline">Ver ranking</AppButton>
+        </div>
+    </section>
+
+</div>
+
+@code {
+    private List<GrupoDto> grupos = new();
+    private List<PosicionGrupoDto> posiciones = new();
+    private string selectedGroup = "TODOS";
+
+    protected override void OnInitialized()
+    {
+        grupos = MockTournamentData.GetGrupos()
+            .OrderBy(g => g.Codigo)
+            .ToList();
+
+        posiciones = MockTournamentData.GetPosiciones();
+    }
+
+    private IEnumerable<GrupoDto> GetFilteredGroups() =>
+        grupos
+            .Where(g => selectedGroup == "TODOS" || g.Codigo == selectedGroup)
+            .OrderBy(g => g.Codigo);
+
+    private IEnumerable<PosicionGrupoDto> GetPositionsByGroup(string grupo) =>
+        posiciones
+            .Where(p => p.Grupo == grupo)
+            .OrderBy(p => p.Posicion);
+
+    private void SetGroupFilter(string group)
+    {
+        selectedGroup = group;
+    }
+
+    private string GetGroupButtonClass(string group) =>
+        selectedGroup == group
+            ? "standings-filter-button standings-filter-button-active"
+            : "standings-filter-button";
+
+    private string GetGroupButtonVariant(string group) =>
+        selectedGroup == group ? "primary" : "ghost";
+
+    private string GetRowClass(int posicion) =>
+        posicion == 1 ? "standings-row-first" : "";
+
+    private int GetBestPoints() =>
+        posiciones.Count > 0 ? posiciones.Max(p => p.Pts) : 0;
+
+    private int GetBestGoalDifference() =>
+        posiciones.Count > 0 ? posiciones.Max(p => p.Dg) : 0;
+}

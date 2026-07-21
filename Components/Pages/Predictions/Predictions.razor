@@ -1,0 +1,425 @@
+@* ===================================================================
+   Predictions.razor
+   Predicciones UTNGolCoin en modo demo: elegir LOCAL/EMPATE/VISITANTE,
+   definir monto y confirmar. Todo se simula en memoria (sin backend).
+=================================================================== *@
+
+@page "/predicciones"
+@rendermode InteractiveServer
+
+@using System
+@using System.Linq
+@using GolMundial2026.Public.Authentication
+@using GolMundial2026.Public.Data.Mock
+@using GolMundial2026.Public.Models.Tournament
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Models.Enums
+@using GolMundial2026.Public.Components.UI
+@using GolMundial2026.Public.Services.Demo
+
+@inject AuthStateService AuthStateService
+@inject DemoUtnGolCoinStateService DemoUtnGolCoinStateService
+
+<div class="predictions-page">
+
+    @if (!IsAuthenticated())
+    {
+        @* ============================================================
+           1. USUARIO NO AUTENTICADO
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <EmptyState Icon="🔒"
+                            Title="Debes iniciar sesión"
+                            Description="Inicia sesión en modo demo para realizar predicciones con UTNGolCoin.">
+                    <ChildContent>
+                        <div class="predictions-guest-actions">
+                            <AppButton Href="/login" Variant="primary">Iniciar sesión</AppButton>
+                            <AppButton Href="/registro" Variant="outline">Crear cuenta</AppButton>
+                        </div>
+                    </ChildContent>
+                </EmptyState>
+            </div>
+        </section>
+    }
+    else
+    {
+        @* ============================================================
+           A. ENCABEZADO
+        ============================================================ *@
+        <section class="predictions-header page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Predicciones UTNGolCoin"
+                              Title="Realiza tu pronóstico"
+                              Subtitle="Selecciona un partido, elige LOCAL, EMPATE o VISITANTE y define tu monto en UGC." />
+            </div>
+        </section>
+
+        @* ============================================================
+           B. RESUMEN SUPERIOR
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <div class="predictions-stats-grid">
+                    <StatCard Icon="🪙" Title="Saldo disponible" Value="@($"{saldoDisponibleDemo:0.00} UGC")" Variant="red" />
+                    <StatCard Icon="📋" Title="Predicciones realizadas" Value="@predicciones.Count.ToString()" Variant="dark" />
+                    <StatCard Icon="⏳" Title="Predicciones pendientes" Value="@GetPendingPredictions().ToString()" Variant="default" />
+                    <StatCard Icon="🎯" Title="Aciertos demo" Value="@GetWonPredictions().ToString()" Variant="dark" />
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           C. PANEL DE FILTROS
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <div class="predictions-filters-card">
+                    <div class="predictions-filters-grid">
+                        <input type="search"
+                               class="predictions-search"
+                               placeholder="Buscar selección, código, sede o ciudad..."
+                               @bind="searchTerm"
+                               @bind:event="oninput" />
+
+                        <select class="predictions-select" @bind="selectedStatus">
+                            <option value="TODOS">Todos los estados</option>
+                            <option value="PROGRAMADO">PROGRAMADO</option>
+                            <option value="EN_JUEGO">EN_JUEGO</option>
+                            <option value="FINALIZADO">FINALIZADO</option>
+                        </select>
+
+                        <select class="predictions-select" @bind="selectedGroup">
+                            <option value="TODOS">Todos los grupos</option>
+                            <option value="A">Grupo A</option>
+                            <option value="B">Grupo B</option>
+                            <option value="C">Grupo C</option>
+                            <option value="D">Grupo D</option>
+                            <option value="E">Grupo E</option>
+                            <option value="F">Grupo F</option>
+                            <option value="G">Grupo G</option>
+                            <option value="H">Grupo H</option>
+                            <option value="I">Grupo I</option>
+                            <option value="J">Grupo J</option>
+                            <option value="K">Grupo K</option>
+                            <option value="L">Grupo L</option>
+                        </select>
+
+                        <AppButton Variant="ghost" Size="medium" OnClick="ClearFilters">Limpiar filtros</AppButton>
+                    </div>
+                </div>
+
+                @* ========================================================
+                   H. MENSAJES
+                ======================================================== *@
+                @if (!string.IsNullOrEmpty(messageTitle))
+                {
+                    <div class="predictions-message @GetMessageClass()">
+                        <p><strong>@messageTitle</strong></p>
+                        @if (!string.IsNullOrEmpty(messageDescription))
+                        {
+                            <p>@messageDescription</p>
+                        }
+                    </div>
+                }
+
+                @{
+                    var filteredMatches = GetFilteredMatches().ToList();
+                }
+
+                @* ========================================================
+                   D-G. LISTA DE PARTIDOS PARA PREDECIR
+                ======================================================== *@
+                @if (filteredMatches.Count == 0)
+                {
+                    <EmptyState Icon="🔎"
+                                Title="No hay partidos disponibles"
+                                Description="Prueba cambiando los filtros de búsqueda." />
+                }
+                else
+                {
+                    <div class="predictions-matches-grid">
+                        @foreach (var partido in filteredMatches)
+                        {
+                            var finalizado = IsMatchFinished(partido);
+                            var yaPredicho = HasPredictionForMatch(partido.Id);
+                            var deshabilitado = finalizado || yaPredicho;
+
+                            <div class="prediction-card @(deshabilitado ? "prediction-card-disabled" : "")">
+                                <div class="prediction-card-header">
+                                    <span>Grupo @partido.Grupo</span>
+                                    <StatusBadge Status="@partido.Estado" Size="small" />
+                                </div>
+
+                                <div class="prediction-teams">
+                                    <div class="prediction-team">
+                                        <span>@partido.SeleccionLocalCodigo</span>
+                                        <span>@partido.SeleccionLocalNombre</span>
+                                    </div>
+                                    <span class="prediction-vs">VS</span>
+                                    <div class="prediction-team">
+                                        <span>@partido.SeleccionVisitanteCodigo</span>
+                                        <span>@partido.SeleccionVisitanteNombre</span>
+                                    </div>
+                                </div>
+
+                                <div class="prediction-info">
+                                    <span>@partido.FechaHoraEcuador.ToString("dd MMM yyyy, HH:mm")</span>
+                                    <span>@partido.SedeNombre</span>
+                                </div>
+
+                                @if (yaPredicho)
+                                {
+                                    <p class="prediction-existing-note">Ya realizaste una predicción para este partido.</p>
+                                }
+
+                                <div class="prediction-odds">
+                                    <AppButton Variant="@(IsSelected(partido.Id, ResultadoPronosticado.LOCAL) ? "primary" : "outline")"
+                                               Size="small"
+                                               CssClass="@GetOptionClass(partido.Id, ResultadoPronosticado.LOCAL)"
+                                               Disabled="deshabilitado"
+                                               OnClick="@(() => SelectPrediction(partido.Id, ResultadoPronosticado.LOCAL))">
+                                        Local · @cuotasPorDefecto.Local.ToString("0.00")
+                                    </AppButton>
+
+                                    <AppButton Variant="@(IsSelected(partido.Id, ResultadoPronosticado.EMPATE) ? "primary" : "outline")"
+                                               Size="small"
+                                               CssClass="@GetOptionClass(partido.Id, ResultadoPronosticado.EMPATE)"
+                                               Disabled="deshabilitado"
+                                               OnClick="@(() => SelectPrediction(partido.Id, ResultadoPronosticado.EMPATE))">
+                                        Empate · @cuotasPorDefecto.Empate.ToString("0.00")
+                                    </AppButton>
+
+                                    <AppButton Variant="@(IsSelected(partido.Id, ResultadoPronosticado.VISITANTE) ? "primary" : "outline")"
+                                               Size="small"
+                                               CssClass="@GetOptionClass(partido.Id, ResultadoPronosticado.VISITANTE)"
+                                               Disabled="deshabilitado"
+                                               OnClick="@(() => SelectPrediction(partido.Id, ResultadoPronosticado.VISITANTE))">
+                                        Visitante · @cuotasPorDefecto.Visitante.ToString("0.00")
+                                    </AppButton>
+                                </div>
+
+                                <div class="prediction-amount-section">
+                                    <label for="@($"amount-{partido.Id}")">Monto UGC</label>
+                                    <input id="@($"amount-{partido.Id}")"
+                                           type="number"
+                                           step="0.5"
+                                           min="0"
+                                           class="prediction-amount-input"
+                                           value="@GetAmount(partido.Id)"
+                                           disabled="@deshabilitado"
+                                           @onchange="@((ChangeEventArgs e) => HandleAmountChange(partido.Id, e.Value))" />
+                                </div>
+
+                                <p class="prediction-prize-preview">
+                                    Premio potencial: @GetPossiblePrize(partido.Id).ToString("0.00") UGC
+                                </p>
+
+                                <div class="prediction-actions">
+                                    <AppButton Variant="primary"
+                                               Disabled="deshabilitado"
+                                               OnClick="@(() => ConfirmPrediction(partido))">
+                                        Confirmar predicción
+                                    </AppButton>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* ============================================================
+           I. ACCIONES INFERIORES
+        ============================================================ *@
+        <section class="page-section predictions-footer-actions">
+            <div class="container predictions-footer-actions-buttons">
+                <AppButton Href="/billetera" Variant="outline">Ver mi billetera</AppButton>
+                <AppButton Href="/mis-predicciones" Variant="outline">Mis predicciones</AppButton>
+                <AppButton Href="/calendario" Variant="outline">Ver calendario</AppButton>
+            </div>
+        </section>
+    }
+
+</div>
+
+@code {
+    private UserSession currentSession = UserSession.Guest();
+    private WalletDto? walletData;
+    private List<PartidoDto> partidos = new();
+    private List<PrediccionDto> predicciones = new();
+    private CuotasPartidoDto cuotasPorDefecto = new();
+
+    private decimal saldoDisponibleDemo = 0m;
+    private string searchTerm = "";
+    private string selectedStatus = "TODOS";
+    private string selectedGroup = "TODOS";
+
+    private Dictionary<int, ResultadoPronosticado> selectedResults = new();
+    private Dictionary<int, decimal> predictionAmounts = new();
+
+    private string messageTitle = "";
+    private string messageDescription = "";
+    private string messageType = "";
+
+    protected override void OnInitialized()
+    {
+        currentSession = AuthStateService.GetSession();
+
+        if (IsAuthenticated())
+        {
+            walletData = DemoUtnGolCoinStateService.GetWallet(currentSession.UsuarioId);
+            saldoDisponibleDemo = DemoUtnGolCoinStateService.GetSaldo();
+            predicciones = DemoUtnGolCoinStateService.GetPredicciones();
+            partidos = MockTournamentData.GetPartidos();
+            cuotasPorDefecto = MockUtnGolCoinData.GetCuotasPorDefecto();
+        }
+    }
+
+    private bool IsAuthenticated() => currentSession.IsAuthenticated;
+
+    private IEnumerable<PartidoDto> GetFilteredMatches() =>
+        partidos
+            .Where(MatchesSearch)
+            .Where(p => selectedStatus == "TODOS" || p.Estado == selectedStatus)
+            .Where(p => selectedGroup == "TODOS" || p.Grupo == selectedGroup)
+            .OrderBy(p => p.FechaHoraUtc);
+
+    private bool MatchesSearch(PartidoDto partido)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return true;
+        }
+
+        var term = searchTerm.Trim().ToLowerInvariant();
+
+        return Contains(partido.SeleccionLocalNombre, term)
+            || Contains(partido.SeleccionVisitanteNombre, term)
+            || Contains(partido.SeleccionLocalCodigo, term)
+            || Contains(partido.SeleccionVisitanteCodigo, term)
+            || Contains(partido.SedeNombre, term)
+            || Contains(partido.Ciudad, term);
+    }
+
+    private static bool Contains(string? value, string term) =>
+        !string.IsNullOrEmpty(value) && value.ToLowerInvariant().Contains(term);
+
+    private void ClearFilters()
+    {
+        searchTerm = "";
+        selectedStatus = "TODOS";
+        selectedGroup = "TODOS";
+    }
+
+    private void SelectPrediction(int partidoId, ResultadoPronosticado resultado)
+    {
+        selectedResults[partidoId] = resultado;
+    }
+
+    private bool IsSelected(int partidoId, ResultadoPronosticado resultado) =>
+        selectedResults.TryGetValue(partidoId, out var actual) && actual == resultado;
+
+    private string GetOptionClass(int partidoId, ResultadoPronosticado resultado) =>
+        IsSelected(partidoId, resultado) ? "prediction-option prediction-option-selected" : "prediction-option";
+
+    private decimal GetAmount(int partidoId) =>
+        predictionAmounts.TryGetValue(partidoId, out var monto) ? monto : 1m;
+
+    private void SetAmount(int partidoId, decimal value)
+    {
+        predictionAmounts[partidoId] = value;
+    }
+
+    private void HandleAmountChange(int partidoId, object? value)
+    {
+        if (value is not null && decimal.TryParse(value.ToString(), out var monto))
+        {
+            SetAmount(partidoId, monto);
+        }
+    }
+
+    private bool HasPredictionForMatch(int partidoId) =>
+        predicciones.Any(p => p.PartidoId == partidoId);
+
+    private bool IsMatchFinished(PartidoDto partido) =>
+        partido.Estado == "FINALIZADO";
+
+    private decimal GetQuota(ResultadoPronosticado resultado) =>
+        resultado switch
+        {
+            ResultadoPronosticado.LOCAL => cuotasPorDefecto.Local,
+            ResultadoPronosticado.EMPATE => cuotasPorDefecto.Empate,
+            ResultadoPronosticado.VISITANTE => cuotasPorDefecto.Visitante,
+            _ => 0m
+        };
+
+    private decimal GetPossiblePrize(int partidoId)
+    {
+        if (!selectedResults.TryGetValue(partidoId, out var resultado))
+        {
+            return 0m;
+        }
+
+        return GetAmount(partidoId) * GetQuota(resultado);
+    }
+
+    private int GetPendingPredictions() =>
+        predicciones.Count(p => p.Estado == EstadoPrediccion.PENDIENTE);
+
+    private int GetWonPredictions() =>
+        predicciones.Count(p => p.Estado == EstadoPrediccion.GANADA);
+
+    private async Task ConfirmPrediction(PartidoDto partido)
+    {
+        if (!selectedResults.TryGetValue(partido.Id, out var resultado))
+        {
+            ShowMessage("Atención", "Selecciona un resultado antes de confirmar.", "warning");
+            return;
+        }
+
+        var monto = GetAmount(partido.Id);
+        var cuota = GetQuota(resultado);
+
+        var success = DemoUtnGolCoinStateService.TryRegisterPrediction(
+            currentSession,
+            partido,
+            resultado,
+            monto,
+            cuota,
+            out var errorMessage);
+
+        if (!success)
+        {
+            ShowMessage("No se pudo registrar", errorMessage, "error");
+            return;
+        }
+
+        saldoDisponibleDemo = DemoUtnGolCoinStateService.GetSaldo();
+        walletData = DemoUtnGolCoinStateService.GetWallet(currentSession.UsuarioId);
+        predicciones = DemoUtnGolCoinStateService.GetPredicciones();
+
+        await AuthStateService.UpdateSaldoAsync(saldoDisponibleDemo);
+
+        selectedResults.Remove(partido.Id);
+        predictionAmounts[partido.Id] = 1m;
+
+        ShowMessage("Predicción registrada", "Predicción registrada en modo demo.", "success");
+    }
+
+    private void ShowMessage(string title, string description, string type)
+    {
+        messageTitle = title;
+        messageDescription = description;
+        messageType = type;
+    }
+
+    private string GetMessageClass() =>
+        messageType switch
+        {
+            "success" => "predictions-message-success",
+            "error" => "predictions-message-error",
+            "warning" => "predictions-message-warning",
+            _ => ""
+        };
+}

@@ -1,0 +1,236 @@
+@* ===================================================================
+   Profile.razor
+   Perfil de usuario en modo demo: datos de sesión, billetera y
+   actividad de predicciones. Todo en memoria (sin backend).
+=================================================================== *@
+
+@page "/perfil"
+@rendermode InteractiveServer
+
+@using System
+@using System.Linq
+@using GolMundial2026.Public.Authentication
+@using GolMundial2026.Public.Services.Demo
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Models.Enums
+@using GolMundial2026.Public.Components.UI
+
+@inject AuthStateService AuthStateService
+@inject DemoUtnGolCoinStateService DemoUtnGolCoinStateService
+@inject NavigationManager NavigationManager
+
+<div class="profile-page">
+
+    @if (!IsAuthenticated())
+    {
+        @* ============================================================
+           1. USUARIO NO AUTENTICADO
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <EmptyState Icon="🔒"
+                            Title="Debes iniciar sesión"
+                            Description="Inicia sesión en modo demo para consultar tu perfil.">
+                    <ChildContent>
+                        <div class="profile-guest-actions">
+                            <AppButton Href="/login" Variant="primary">Iniciar sesión</AppButton>
+                            <AppButton Href="/registro" Variant="outline">Crear cuenta</AppButton>
+                        </div>
+                    </ChildContent>
+                </EmptyState>
+            </div>
+        </section>
+    }
+    else
+    {
+        @* ============================================================
+           A. ENCABEZADO
+        ============================================================ *@
+        <section class="profile-header page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Perfil de usuario"
+                              Title="Mi cuenta GolMundial2026"
+                              Subtitle="Consulta tu información de sesión, saldo demo, rol y actividad en UTNGolCoin." />
+            </div>
+        </section>
+
+        <section class="page-section">
+            <div class="container profile-main-grid">
+
+                @* ========================================================
+                   B. TARJETA PRINCIPAL DE PERFIL
+                ======================================================== *@
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <span class="profile-avatar-text">@GetInitials()</span>
+                    </div>
+
+                    <div class="profile-user-info">
+                        <p class="profile-user-name">@currentSession.Nombre</p>
+                        <p class="profile-username">@($"@{currentSession.Username}")</p>
+
+                        <div class="profile-badges">
+                            <StatusBadge Text="@currentSession.Rol" Status="info" Size="small" />
+                            <StatusBadge Text="Activa" Status="success" Size="small" />
+                        </div>
+                    </div>
+
+                    <div class="profile-detail-grid">
+                        <div class="profile-detail-item">
+                            <span class="profile-detail-label">Email</span>
+                            <span class="profile-detail-value">@currentSession.Email</span>
+                        </div>
+                        <div class="profile-detail-item">
+                            <span class="profile-detail-label">Rol</span>
+                            <span class="profile-detail-value">@currentSession.Rol</span>
+                        </div>
+                        <div class="profile-detail-item">
+                            <span class="profile-detail-label">Usuario Id</span>
+                            <span class="profile-detail-value">@currentSession.UsuarioId</span>
+                        </div>
+                        <div class="profile-detail-item">
+                            <span class="profile-detail-label">Token demo</span>
+                            <span class="profile-detail-value">@GetMaskedToken()</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* ========================================================
+                   C. RESUMEN DE BILLETERA
+                ======================================================== *@
+                <div class="profile-wallet-section">
+                    <WalletSummaryCard Wallet="walletData"
+                                        UserName="@currentSession.Nombre"
+                                        PrediccionesRealizadas="predicciones.Count"
+                                        Aciertos="GetWonCount()"
+                                        ShowActions="true" />
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           D. ESTADÍSTICAS DE ACTIVIDAD
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Actividad" Title="Tu actividad en UTNGolCoin" />
+
+                <div class="profile-stats-grid">
+                    <StatCard Icon="🪙" Title="Saldo actual" Value="@($"{walletData?.Saldo.ToString("0.00") ?? "0.00"} UGC")" Variant="red" />
+                    <StatCard Icon="📋" Title="Predicciones realizadas" Value="@predicciones.Count.ToString()" Variant="dark" />
+                    <StatCard Icon="⏳" Title="Pendientes" Value="@GetPendingCount().ToString()" Variant="default" />
+                    <StatCard Icon="✅" Title="Ganadas" Value="@GetWonCount().ToString()" Variant="red" />
+                    <StatCard Icon="❌" Title="Perdidas" Value="@GetLostCount().ToString()" Variant="dark" />
+                    <StatCard Icon="📈" Title="Porcentaje de acierto" Value="@($"{GetAccuracyPercentage():0.0}%")" Variant="default" />
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           E. INFORMACIÓN ACADÉMICA
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <div class="profile-demo-card">
+                    <p class="profile-demo-title">Modo demo activo</p>
+                    <p class="profile-demo-text">
+                        Esta sesión funciona temporalmente en memoria. No consume backend, no usa base de datos y no guarda información al cerrar o recargar completamente la aplicación.
+                    </p>
+                    <p class="profile-demo-text">
+                        UTNGolCoin es una moneda ficticia académica sin valor monetario real.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           F. ACCESOS RÁPIDOS + G. CERRAR SESIÓN
+        ============================================================ *@
+        <section class="page-section profile-actions">
+            <div class="container profile-actions-buttons">
+                <AppButton Href="/billetera" Variant="outline">Ver billetera</AppButton>
+                <AppButton Href="/predicciones" Variant="outline">Hacer predicción</AppButton>
+                <AppButton Href="/mis-predicciones" Variant="outline">Mis predicciones</AppButton>
+                <AppButton Href="/ranking" Variant="outline">Ver ranking</AppButton>
+            </div>
+
+            <div class="container profile-logout-section">
+                <AppButton Variant="danger" OnClick="LogoutAsync">Cerrar sesión</AppButton>
+            </div>
+        </section>
+    }
+
+</div>
+
+@code {
+    private UserSession currentSession = UserSession.Guest();
+    private WalletDto? walletData;
+    private List<PrediccionDto> predicciones = new();
+
+    protected override void OnInitialized()
+    {
+        currentSession = AuthStateService.GetSession();
+
+        if (IsAuthenticated())
+        {
+            walletData = DemoUtnGolCoinStateService.GetWallet(currentSession.UsuarioId);
+            predicciones = DemoUtnGolCoinStateService.GetPredicciones();
+        }
+    }
+
+    private bool IsAuthenticated() => currentSession.IsAuthenticated;
+
+    private int GetPendingCount() =>
+        predicciones.Count(p => p.Estado == EstadoPrediccion.PENDIENTE);
+
+    private int GetWonCount() =>
+        predicciones.Count(p => p.Estado == EstadoPrediccion.GANADA);
+
+    private int GetLostCount() =>
+        predicciones.Count(p => p.Estado == EstadoPrediccion.PERDIDA);
+
+    private decimal GetAccuracyPercentage() =>
+        predicciones.Count > 0
+            ? GetWonCount() * 100m / predicciones.Count
+            : 0m;
+
+    private string GetInitials()
+    {
+        if (string.IsNullOrWhiteSpace(currentSession.Nombre))
+        {
+            return "U";
+        }
+
+        var partes = currentSession.Nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (partes.Length == 0)
+        {
+            return "U";
+        }
+
+        if (partes.Length == 1)
+        {
+            return partes[0].Substring(0, Math.Min(2, partes[0].Length)).ToUpperInvariant();
+        }
+
+        return $"{partes[0][0]}{partes[^1][0]}".ToUpperInvariant();
+    }
+
+    private string GetMaskedToken()
+    {
+        if (string.IsNullOrEmpty(currentSession.Token))
+        {
+            return "-";
+        }
+
+        return currentSession.Token.Length > 10
+            ? $"{currentSession.Token.Substring(0, 10)}..."
+            : currentSession.Token;
+    }
+
+    private async Task LogoutAsync()
+    {
+        await AuthStateService.LogoutAsync();
+        NavigationManager.NavigateTo("/");
+    }
+}

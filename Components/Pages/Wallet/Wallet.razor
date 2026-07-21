@@ -1,0 +1,214 @@
+@* ===================================================================
+   Wallet.razor
+   Billetera UTNGolCoin en modo demo: saldo, estadísticas e historial
+   de transacciones. Requiere sesión activa (AuthStateService).
+=================================================================== *@
+
+@page "/billetera"
+@rendermode InteractiveServer
+
+@using System
+@using System.Linq
+@using GolMundial2026.Public.Authentication
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Models.Enums
+@using GolMundial2026.Public.Components.UI
+@using GolMundial2026.Public.Services.Demo
+
+@inject AuthStateService AuthStateService
+@inject DemoUtnGolCoinStateService DemoUtnGolCoinStateService
+
+<div class="wallet-page">
+
+    @if (!IsAuthenticated())
+    {
+        @* ============================================================
+           1. USUARIO NO AUTENTICADO
+        ============================================================ *@
+        <section class="page-section wallet-guest">
+            <div class="container">
+                <EmptyState Icon="🔒"
+                            Title="Debes iniciar sesión"
+                            Description="Inicia sesión en modo demo para consultar tu billetera UTNGolCoin.">
+                    <ChildContent>
+                        <div class="wallet-guest-actions">
+                            <AppButton Href="/login" Variant="primary">Iniciar sesión</AppButton>
+                            <AppButton Href="/registro" Variant="outline">Crear cuenta</AppButton>
+                        </div>
+                    </ChildContent>
+                </EmptyState>
+            </div>
+        </section>
+    }
+    else
+    {
+        @* ============================================================
+           A. ENCABEZADO
+        ============================================================ *@
+        <section class="wallet-header page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Billetera UTNGolCoin"
+                              Title="Tu saldo y movimientos"
+                              Subtitle="Consulta tu saldo ficticio, transacciones, premios y movimientos del modo demo." />
+            </div>
+        </section>
+
+        @* ============================================================
+           B. RESUMEN SUPERIOR
+        ============================================================ *@
+        <section class="page-section wallet-summary-section">
+            <div class="container">
+                <WalletSummaryCard Wallet="walletData"
+                                    UserName="@currentSession.Nombre"
+                                    PrediccionesRealizadas="predicciones.Count"
+                                    Aciertos="GetAciertos()"
+                                    ShowActions="true" />
+            </div>
+        </section>
+
+        @* ============================================================
+           C. TARJETAS ESTADÍSTICAS
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <div class="wallet-stats-grid">
+                    <StatCard Icon="🪙" Title="Saldo actual"
+                              Value="@($"{walletData?.Saldo.ToString("0.00") ?? "0.00"} UGC")"
+                              Variant="red" />
+                    <StatCard Icon="📜" Title="Total transacciones"
+                              Value="@transacciones.Count.ToString()"
+                              Variant="dark" />
+                    <StatCard Icon="🏆" Title="Total ganado en premios"
+                              Value="@($"{GetTotalPremios():0.00} UGC")"
+                              Variant="default" />
+                    <StatCard Icon="🎯" Title="Total usado en predicciones"
+                              Value="@($"{GetTotalPredicciones():0.00} UGC")"
+                              Variant="dark" />
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           D. HISTORIAL DE TRANSACCIONES
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                @if (transacciones.Count == 0)
+                {
+                    <EmptyState Icon="💳"
+                                Title="Sin transacciones registradas"
+                                Description="Aún no tienes movimientos en tu billetera UTNGolCoin." />
+                }
+                else
+                {
+                    <div class="wallet-history-card">
+                        <div class="wallet-history-header">
+                            <SectionTitle Eyebrow="Historial" Title="Movimientos recientes" />
+                        </div>
+
+                        <ul class="wallet-transactions-list">
+                            @foreach (var transaccion in transacciones)
+                            {
+                                <li class="wallet-transaction-item">
+                                    <div class="wallet-transaction-main">
+                                        <StatusBadge Text="@transaccion.Tipo"
+                                                     Status="@GetTransactionStatus(transaccion.Tipo)"
+                                                     Size="small" />
+                                        <div>
+                                            <p class="wallet-transaction-title">@transaccion.Tipo</p>
+                                            <p class="wallet-transaction-description">@transaccion.Descripcion</p>
+                                            <p class="wallet-transaction-date">@transaccion.FechaHoraUtc.ToString("dd MMM yyyy, HH:mm")</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="wallet-transaction-figures">
+                                        <span class="wallet-transaction-amount @GetTransactionAmountClass(transaccion.Monto)">
+                                            @FormatAmount(transaccion.Monto) UGC
+                                        </span>
+                                        <span class="wallet-transaction-balance">
+                                            Saldo: @transaccion.SaldoDespues.ToString("0.00") UGC
+                                        </span>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* ============================================================
+           E. NOTA ACADÉMICA
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <p class="wallet-note">
+                    UTNGolCoin es una moneda ficticia académica sin valor monetario real. No es convertible ni representa dinero verdadero.
+                </p>
+            </div>
+        </section>
+
+        @* ============================================================
+           F. ACCIONES INFERIORES
+        ============================================================ *@
+        <section class="page-section wallet-actions">
+            <div class="container wallet-actions-buttons">
+                <AppButton Href="/predicciones" Variant="primary">Hacer predicción</AppButton>
+                <AppButton Href="/mis-predicciones" Variant="outline">Mis predicciones</AppButton>
+                <AppButton Href="/historial" Variant="outline">Historial completo</AppButton>
+                <AppButton Href="/ranking" Variant="outline">Ver ranking</AppButton>
+            </div>
+        </section>
+    }
+
+</div>
+
+@code {
+    private UserSession currentSession = UserSession.Guest();
+    private WalletDto? walletData;
+    private List<TransaccionDto> transacciones = new();
+    private List<PrediccionDto> predicciones = new();
+
+    protected override void OnInitialized()
+    {
+        currentSession = AuthStateService.GetSession();
+
+        if (IsAuthenticated())
+        {
+            walletData = DemoUtnGolCoinStateService.GetWallet(currentSession.UsuarioId);
+            transacciones = DemoUtnGolCoinStateService.GetTransacciones();
+            predicciones = DemoUtnGolCoinStateService.GetPredicciones();
+        }
+    }
+
+    private bool IsAuthenticated() => currentSession.IsAuthenticated;
+
+    private decimal GetTotalPremios() =>
+        transacciones
+            .Where(t => t.Tipo == "PREMIO" && t.Monto > 0)
+            .Sum(t => t.Monto);
+
+    private decimal GetTotalPredicciones() =>
+        transacciones
+            .Where(t => t.Tipo == "PREDICCION" && t.Monto < 0)
+            .Sum(t => Math.Abs(t.Monto));
+
+    private int GetAciertos() =>
+        predicciones.Count(p => p.Estado == EstadoPrediccion.GANADA);
+
+    private string GetTransactionAmountClass(decimal monto) =>
+        monto >= 0 ? "wallet-transaction-positive" : "wallet-transaction-negative";
+
+    private string FormatAmount(decimal monto) =>
+        monto >= 0 ? $"+{monto:0.00}" : monto.ToString("0.00");
+
+    private string GetTransactionStatus(string tipo) =>
+        tipo switch
+        {
+            "PREMIO" => "success",
+            "BONO_BIENVENIDA" => "info",
+            "BONO_DIARIO" => "info",
+            "PREDICCION" => "warning",
+            _ => "default"
+        };
+}

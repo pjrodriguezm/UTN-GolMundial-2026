@@ -1,0 +1,95 @@
+/* ===================================================================
+   UTN GolMundial 2026 · animations.css
+   Animaciones y clases utilitarias reutilizables
+=================================================================== */
+
+/* ---------- Keyframes ---------- */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulseRed {
+    0% {
+        box-shadow: 0 0 0 0 rgba(229, 9, 20, 0.55);
+    }
+    70% {
+        box-shadow: 0 0 0 8px rgba(229, 9, 20, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(229, 9, 20, 0);
+    }
+}
+
+/* ---------- Clases utilitarias ---------- */
+.animate-fade-in {
+    animation: fadeIn var(--transition-slow) ease both;
+}
+
+.animate-slide-up {
+    animation: slideUp var(--transition-slow) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.animate-scale-in {
+    animation: scaleIn var(--transition-base) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* ---------- Interacciones hover ---------- */
+.hover-lift {
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.hover-lift:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+}
+
+.hover-glow {
+    transition: box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.hover-glow:hover {
+    box-shadow: 0 0 24px var(--color-red-glow);
+    border-color: var(--color-red-main);
+}
+
+/* ---------- Retraso escalonado opcional para listas ---------- */
+.animate-slide-up:nth-child(2) { animation-delay: 60ms; }
+.animate-slide-up:nth-child(3) { animation-delay: 120ms; }
+.animate-slide-up:nth-child(4) { animation-delay: 180ms; }
+.animate-slide-up:nth-child(5) { animation-delay: 240ms; }
+
+/* ---------- Respeto a preferencias de movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-in,
+    .animate-slide-up,
+    .animate-scale-in,
+    .hover-lift,
+    .hover-glow,
+    .status-badge--live::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}

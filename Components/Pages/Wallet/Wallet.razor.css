@@ -1,0 +1,225 @@
+/* ===================================================================
+   Wallet.razor.css
+   Billetera UTNGolCoin: resumen, estadísticas e historial
+=================================================================== */
+
+.wallet-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.wallet-header {
+    padding-bottom: var(--space-sm);
+}
+
+/* ================================================================
+   Estado invitado (sin sesión)
+================================================================ */
+.wallet-guest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 420px);
+}
+
+.wallet-guest-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-top: var(--space-sm);
+}
+
+/* ================================================================
+   B. Resumen superior
+================================================================ */
+.wallet-summary-section {
+    display: flex;
+    justify-content: center;
+}
+
+.wallet-summary-section .container {
+    display: flex;
+    justify-content: center;
+}
+
+/* ================================================================
+   C. Tarjetas estadísticas
+================================================================ */
+.wallet-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+}
+
+/* ================================================================
+   D. Historial de transacciones
+================================================================ */
+.wallet-history-card {
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    overflow: hidden;
+}
+
+.wallet-history-header {
+    padding: var(--space-lg) var(--space-lg) 0;
+}
+
+.wallet-history-header ::deep .section-title {
+    margin-bottom: var(--space-md);
+}
+
+.wallet-transactions-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wallet-transaction-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--color-gray-dark);
+    transition: background-color var(--transition-fast);
+}
+
+.wallet-transaction-item:hover {
+    background-color: rgba(229, 9, 20, 0.06);
+}
+
+.wallet-transaction-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    min-width: 0;
+}
+
+.wallet-transaction-title {
+    color: var(--color-white);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    margin: 0;
+}
+
+.wallet-transaction-description {
+    color: var(--color-gray-light);
+    font-size: var(--fs-xs);
+    margin: var(--space-2xs) 0 0;
+}
+
+.wallet-transaction-date {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    margin: var(--space-2xs) 0 0;
+}
+
+.wallet-transaction-figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2xs);
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.wallet-transaction-amount {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-black);
+    white-space: nowrap;
+}
+
+.wallet-transaction-positive {
+    color: var(--color-white);
+}
+
+.wallet-transaction-negative {
+    color: var(--color-red-main);
+}
+
+.wallet-transaction-balance {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+}
+
+/* ================================================================
+   E. Nota académica
+================================================================ */
+.wallet-note {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    font-style: italic;
+    text-align: center;
+    line-height: var(--lh-relaxed);
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* ================================================================
+   F. Acciones inferiores
+================================================================ */
+.wallet-actions {
+    border-top: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-secondary);
+}
+
+.wallet-actions-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+@media (max-width: 992px) {
+    .wallet-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .wallet-transaction-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+
+    .wallet-transaction-figures {
+        align-items: flex-start;
+        text-align: left;
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .wallet-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wallet-history-header {
+        padding: var(--space-md) var(--space-md) 0;
+    }
+
+    .wallet-transaction-item {
+        padding: var(--space-sm) var(--space-md);
+    }
+
+    .wallet-guest-actions,
+    .wallet-actions-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .wallet-guest-actions ::deep .app-button,
+    .wallet-actions-buttons ::deep .app-button {
+        width: 100%;
+    }
+}

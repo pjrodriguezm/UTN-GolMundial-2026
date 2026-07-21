@@ -1,0 +1,183 @@
+/* ===================================================================
+   AppButton.razor.css
+   Botón reutilizable: variantes, tamaños, estados hover/disabled.
+
+   REGLA DE CONTRASTE OBLIGATORIA:
+   El texto del botón SIEMPRE hereda su color desde ".app-button".
+   Ningún hijo (ícono, contenido, span) puede fijar su propio color,
+   y ninguna variante con fondo rojo puede terminar con texto rojo.
+=================================================================== */
+
+/* ---------- REGLA OBLIGATORIA DE CONTRASTE ----------
+   Declarada primero como piso general (todo hereda "inherit"), y
+   luego ".app-button" fija el valor real (blanco) con la MISMA
+   especificidad pero declarado después, por lo que gana en la
+   cascada. Así el texto nunca queda indefinido ni hereda un color
+   ajeno, y los hijos siempre heredan del botón, nunca al revés. */
+.app-button,
+.app-button *,
+.app-button-content,
+.app-button-icon {
+    color: inherit !important;
+}
+
+.app-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    font-family: var(--font-main);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    color: var(--color-white) !important;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        filter var(--transition-fast), background-color var(--transition-fast),
+        border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.app-button:hover,
+.app-button:focus,
+.app-button:active {
+    text-decoration: none;
+}
+
+.app-button-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.app-button-content {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ---------- Tamaños ---------- */
+.app-button-small {
+    font-size: var(--fs-xs);
+    padding: var(--space-2xs) var(--space-md);
+}
+
+.app-button-medium {
+    font-size: var(--fs-sm);
+    padding: var(--space-sm) var(--space-xl);
+}
+
+.app-button-large {
+    font-size: var(--fs-md);
+    padding: var(--space-md) var(--space-2xl);
+}
+
+/* ================================================================
+   Variante: primary — fondo rojo, texto blanco obligatorio
+================================================================ */
+.app-button.app-button-primary {
+    background: linear-gradient(135deg, var(--color-red-main), var(--color-red-dark));
+    border-color: transparent;
+    box-shadow: var(--shadow-red);
+}
+
+.app-button.app-button-primary:hover:not(.app-button-disabled) {
+    background: linear-gradient(135deg, var(--color-red-dark), var(--color-red-dark));
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+    box-shadow: 0 12px 32px var(--color-red-glow);
+}
+
+.app-button.app-button-primary:active:not(.app-button-disabled) {
+    transform: translateY(0);
+    filter: brightness(0.95);
+}
+
+/* ================================================================
+   Variante: secondary — fondo negro/tarjeta oscura, borde rojo,
+   texto blanco
+================================================================ */
+.app-button.app-button-secondary {
+    background-color: var(--color-black-card);
+    border-color: var(--color-red-dark);
+}
+
+.app-button.app-button-secondary:hover:not(.app-button-disabled) {
+    background-color: var(--color-red-dark);
+    border-color: var(--color-red-main);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-red);
+}
+
+/* ================================================================
+   Variante: outline — fondo transparente/negro, borde rojo,
+   texto blanco
+================================================================ */
+.app-button.app-button-outline {
+    background-color: transparent;
+    border-color: var(--color-red-main);
+}
+
+.app-button.app-button-outline:hover:not(.app-button-disabled) {
+    background-color: var(--color-red-main);
+    border-color: var(--color-red-main);
+    box-shadow: 0 0 18px var(--color-red-glow);
+}
+
+/* ================================================================
+   Variante: ghost — transparente, borde transparente,
+   texto blanco/gris claro
+================================================================ */
+.app-button.app-button-ghost {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.app-button.app-button-ghost:hover:not(.app-button-disabled) {
+    background-color: var(--color-black-card);
+    border-color: var(--color-red-main);
+}
+
+/* ================================================================
+   Variante: danger — fondo rojo oscuro, texto blanco
+================================================================ */
+.app-button.app-button-danger {
+    background-color: var(--color-red-dark);
+    border-color: var(--color-red-dark);
+    box-shadow: var(--shadow-sm);
+}
+
+.app-button.app-button-danger:hover:not(.app-button-disabled) {
+    background-color: var(--color-black-main);
+    border-color: var(--color-red-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px var(--color-red-glow);
+}
+
+/* ================================================================
+   Estado disabled — gris oscuro, texto gris claro, sin brillo fuerte
+================================================================ */
+.app-button.app-button-disabled {
+    background: var(--color-gray-dark) !important;
+    border-color: var(--color-gray-dark) !important;
+    color: var(--color-gray-muted) !important;
+    opacity: 0.8;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: none;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 576px) {
+    .app-button-large {
+        padding: var(--space-sm) var(--space-xl);
+        font-size: var(--fs-base);
+    }
+
+    .app-button-medium {
+        padding: var(--space-xs) var(--space-lg);
+    }
+}

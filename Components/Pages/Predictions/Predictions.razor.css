@@ -1,0 +1,327 @@
+/* ===================================================================
+   Predictions.razor.css
+   Predicciones UTNGolCoin: filtros, tarjetas de partido y mensajes
+=================================================================== */
+
+.predictions-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.predictions-header {
+    padding-bottom: var(--space-sm);
+}
+
+.predictions-guest-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-top: var(--space-sm);
+}
+
+/* ================================================================
+   B. ESTADÍSTICAS SUPERIORES
+================================================================ */
+.predictions-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+}
+
+/* ================================================================
+   C. PANEL DE FILTROS
+================================================================ */
+.predictions-filters-card {
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    margin-bottom: var(--space-lg);
+}
+
+.predictions-filters-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.predictions-search,
+.predictions-select {
+    width: 100%;
+    border-color: rgba(229, 9, 20, 0.28);
+}
+
+.predictions-search:hover,
+.predictions-select:hover {
+    border-color: rgba(229, 9, 20, 0.5);
+}
+
+/* ================================================================
+   H. MENSAJES
+================================================================ */
+.predictions-message {
+    border-radius: var(--radius-md);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-lg);
+    border: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-card);
+}
+
+.predictions-message p {
+    margin: 0;
+    color: var(--color-gray-light);
+    font-size: var(--fs-sm);
+}
+
+.predictions-message p:first-child {
+    color: var(--color-white);
+    margin-bottom: var(--space-2xs);
+}
+
+.predictions-message-success {
+    border-color: var(--color-white);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.predictions-message-error {
+    border-color: var(--color-red-main);
+    background-color: rgba(229, 9, 20, 0.1);
+}
+
+.predictions-message-warning {
+    border-color: var(--color-red-dark);
+    border-style: dashed;
+    background-color: rgba(229, 9, 20, 0.05);
+}
+
+/* ================================================================
+   D-G. TARJETAS DE PARTIDO PARA PREDECIR
+================================================================ */
+.predictions-matches-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+}
+
+.prediction-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-left: 3px solid var(--color-red-main);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.prediction-card:hover {
+    border-color: var(--color-red-main);
+    box-shadow: var(--shadow-lg), var(--shadow-red);
+}
+
+.prediction-card-disabled {
+    opacity: 0.6;
+    border-left-color: var(--color-gray-dark);
+}
+
+.prediction-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ---------- Equipos ---------- */
+.prediction-teams {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.prediction-team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-2xs);
+}
+
+.prediction-team span:first-child {
+    color: var(--color-white);
+    font-weight: var(--fw-black);
+    font-size: var(--fs-md);
+}
+
+.prediction-team span:last-child {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+}
+
+.prediction-vs {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+}
+
+/* ---------- Información ---------- */
+.prediction-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    text-align: center;
+}
+
+.prediction-existing-note {
+    color: var(--color-red-main);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-align: center;
+    margin: 0;
+}
+
+/* ---------- Cuotas / opciones LOCAL-EMPATE-VISITANTE ---------- */
+.prediction-odds {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-xs);
+}
+
+.prediction-odds ::deep .prediction-option {
+    width: 100%;
+    font-size: var(--fs-xs);
+    padding: var(--space-xs) var(--space-2xs);
+    text-align: center;
+}
+
+.prediction-odds ::deep .prediction-option-selected {
+    box-shadow: var(--shadow-red);
+}
+
+/* ---------- Monto ---------- */
+.prediction-amount-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+}
+
+.prediction-amount-section label {
+    color: var(--color-gray-light);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.prediction-amount-input {
+    width: 100%;
+    border-color: rgba(229, 9, 20, 0.28);
+}
+
+.prediction-amount-input:hover {
+    border-color: rgba(229, 9, 20, 0.5);
+}
+
+.prediction-prize-preview {
+    color: var(--color-red-main);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    text-align: center;
+    margin: 0;
+}
+
+.prediction-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.prediction-actions ::deep .app-button {
+    width: 100%;
+}
+
+/* ================================================================
+   I. ACCIONES INFERIORES
+================================================================ */
+.predictions-footer-actions {
+    border-top: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-secondary);
+}
+
+.predictions-footer-actions-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+@media (max-width: 1200px) {
+    .predictions-matches-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .predictions-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .predictions-filters-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .predictions-filters-grid ::deep .app-button {
+        grid-column: span 2;
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .predictions-matches-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .predictions-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .predictions-filters-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .predictions-filters-card {
+        padding: var(--space-md);
+    }
+
+    .prediction-odds {
+        grid-template-columns: 1fr;
+    }
+
+    .predictions-guest-actions,
+    .predictions-footer-actions-buttons {
+        flex-direction: column;
+    }
+
+    .predictions-guest-actions ::deep .app-button,
+    .predictions-footer-actions-buttons ::deep .app-button {
+        width: 100%;
+    }
+}

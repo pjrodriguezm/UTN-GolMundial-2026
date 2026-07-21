@@ -1,0 +1,57 @@
+@* ===================================================================
+   StatCard.razor
+   Tarjeta compacta para mostrar una estadística visual.
+=================================================================== *@
+
+<div class="@CssClasses">
+    @if (!string.IsNullOrEmpty(Icon))
+    {
+        <div class="stat-card-icon" aria-hidden="true">@Icon</div>
+    }
+
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <p class="stat-card-title">@Title</p>
+    }
+
+    <p class="stat-card-value">@Value</p>
+
+    @if (!string.IsNullOrEmpty(Subtitle))
+    {
+        <p class="stat-card-subtitle">@Subtitle</p>
+    }
+
+    @if (!string.IsNullOrEmpty(Trend))
+    {
+        <p class="stat-card-trend">@Trend</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public string Subtitle { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = "";
+    [Parameter] public string Variant { get; set; } = "default";
+    [Parameter] public string Trend { get; set; } = "";
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string>
+            {
+                "stat-card",
+                $"stat-card-{Variant}"
+            };
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+}

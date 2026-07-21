@@ -1,0 +1,75 @@
+@* ===================================================================
+   AppCard.razor
+   Tarjeta reutilizable con encabezado, cuerpo y pie opcionales.
+=================================================================== *@
+
+<div class="@CssClasses">
+    @if (!string.IsNullOrEmpty(Title) || !string.IsNullOrEmpty(Subtitle) || !string.IsNullOrEmpty(Icon))
+    {
+        <div class="app-card-header">
+            @if (!string.IsNullOrEmpty(Icon))
+            {
+                <span class="app-card-icon" aria-hidden="true">@Icon</span>
+            }
+            <div class="app-card-header-text">
+                @if (!string.IsNullOrEmpty(Title))
+                {
+                    <h3 class="app-card-title">@Title</h3>
+                }
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <p class="app-card-subtitle">@Subtitle</p>
+                }
+            </div>
+        </div>
+    }
+
+    @if (ChildContent is not null)
+    {
+        <div class="app-card-body">
+            @ChildContent
+        </div>
+    }
+
+    @if (Footer is not null)
+    {
+        <div class="app-card-footer">
+            @Footer
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string Variant { get; set; } = "default";
+    [Parameter] public bool Hoverable { get; set; } = true;
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string>
+            {
+                "app-card",
+                $"app-card-{Variant}"
+            };
+
+            if (Hoverable)
+            {
+                classes.Add("app-card-hoverable");
+            }
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+}

@@ -1,0 +1,223 @@
+/* ===================================================================
+   TransactionsHistory.razor.css
+   Historial de transacciones: estadísticas, filtros y lista
+=================================================================== */
+
+.transactions-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.transactions-header {
+    padding-bottom: var(--space-sm);
+}
+
+.transactions-guest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 420px);
+}
+
+.transactions-guest-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    margin-top: var(--space-sm);
+}
+
+/* ================================================================
+   B. ESTADÍSTICAS SUPERIORES
+================================================================ */
+.transactions-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+}
+
+/* ================================================================
+   C. FILTROS
+================================================================ */
+.transactions-filters-card {
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    margin-bottom: var(--space-lg);
+}
+
+.transactions-filters-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.transactions-search,
+.transactions-select {
+    width: 100%;
+    border-color: rgba(229, 9, 20, 0.28);
+}
+
+.transactions-search:hover,
+.transactions-select:hover {
+    border-color: rgba(229, 9, 20, 0.5);
+}
+
+/* ================================================================
+   D. LISTA DE TRANSACCIONES
+================================================================ */
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.transaction-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-left: 3px solid var(--color-red-main);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+}
+
+.transaction-card:hover {
+    border-color: var(--color-red-main);
+    box-shadow: var(--shadow-md), var(--shadow-red);
+    transform: translateY(-2px);
+}
+
+.transaction-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    min-width: 0;
+}
+
+.transaction-type {
+    flex-shrink: 0;
+}
+
+.transaction-description {
+    color: var(--color-white);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    margin: 0;
+}
+
+.transaction-date {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    margin: var(--space-2xs) 0 0;
+}
+
+.transaction-figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2xs);
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.transaction-amount {
+    font-size: var(--fs-md);
+    font-weight: var(--fw-black);
+    white-space: nowrap;
+}
+
+.transaction-positive {
+    color: var(--color-white);
+}
+
+.transaction-negative {
+    color: var(--color-red-main);
+}
+
+.transaction-balance {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+}
+
+/* ================================================================
+   F. ACCIONES INFERIORES
+================================================================ */
+.transactions-actions {
+    border-top: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-secondary);
+}
+
+.transactions-actions-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+@media (max-width: 992px) {
+    .transactions-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .transactions-filters-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .transactions-filters-grid ::deep .app-button {
+        grid-column: span 2;
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .transaction-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+
+    .transaction-figures {
+        align-items: flex-start;
+        text-align: left;
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .transactions-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .transactions-filters-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .transactions-filters-card {
+        padding: var(--space-md);
+    }
+
+    .transactions-guest-actions,
+    .transactions-actions-buttons {
+        flex-direction: column;
+    }
+
+    .transactions-guest-actions ::deep .app-button,
+    .transactions-actions-buttons ::deep .app-button {
+        width: 100%;
+    }
+}

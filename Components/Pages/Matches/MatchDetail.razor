@@ -1,0 +1,208 @@
+@* ===================================================================
+   MatchDetail.razor
+   Detalle de un partido: marcador, información y cuotas.
+   Usa exclusivamente datos mock (sin backend todavía).
+=================================================================== *@
+
+@page "/partidos/{Id:int}"
+
+@using System.Linq
+@using GolMundial2026.Public.Data.Mock
+@using GolMundial2026.Public.Models.Tournament
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Components.UI
+@using Microsoft.AspNetCore.Components
+
+<div class="match-detail-page">
+
+    @if (partidoSeleccionado is null)
+    {
+        @* ============================================================
+           1. PARTIDO NO ENCONTRADO
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <EmptyState Icon="⚽"
+                            Title="Partido no encontrado"
+                            Description="No se encontró información para el partido solicitado."
+                            ActionText="Volver al calendario"
+                            ActionHref="/calendario" />
+            </div>
+        </section>
+    }
+    else
+    {
+        @* ============================================================
+           2. ENCABEZADO
+        ============================================================ *@
+        <section class="match-detail-header page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Detalle del partido"
+                              Title="@($"{partidoSeleccionado.SeleccionLocalNombre} vs {partidoSeleccionado.SeleccionVisitanteNombre}")"
+                              Subtitle="@GetSubtitleText()" />
+            </div>
+        </section>
+
+        @* ============================================================
+           3. TARJETA PRINCIPAL + 4. PANEL DE MARCADOR
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container match-detail-grid">
+                <MatchCard Partido="partidoSeleccionado"
+                           Cuotas="cuotasPorDefecto"
+                           ShowActions="false" />
+
+                <div class="match-score-card">
+                    <div class="match-score-board">
+                        <div class="match-team">
+                            <span class="match-team-code">@partidoSeleccionado.SeleccionLocalCodigo</span>
+                            <span class="match-team-name">@partidoSeleccionado.SeleccionLocalNombre</span>
+                            <span class="match-score">@GetScoreText(partidoSeleccionado.GolesLocal)</span>
+                        </div>
+
+                        <div class="match-vs">
+                            <StatusBadge Status="@partidoSeleccionado.Estado" Size="medium" />
+                        </div>
+
+                        <div class="match-team">
+                            <span class="match-team-code">@partidoSeleccionado.SeleccionVisitanteCodigo</span>
+                            <span class="match-team-name">@partidoSeleccionado.SeleccionVisitanteNombre</span>
+                            <span class="match-score">@GetScoreText(partidoSeleccionado.GolesVisitante)</span>
+                        </div>
+                    </div>
+
+                    <p class="match-status-message">@GetEstadoDescripcion()</p>
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           5. INFORMACIÓN DEL ENCUENTRO
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Información" Title="Datos del encuentro" />
+
+                <div class="match-info-grid">
+                    <div class="match-info-item">
+                        <span class="match-info-label">Número de partido FIFA</span>
+                        <span class="match-info-value">@partidoSeleccionado.NumeroPartidoFifa</span>
+                    </div>
+                    <div class="match-info-item">
+                        <span class="match-info-label">Fase</span>
+                        <span class="match-info-value">@partidoSeleccionado.Fase</span>
+                    </div>
+                    <div class="match-info-item">
+                        <span class="match-info-label">Grupo</span>
+                        <span class="match-info-value">@partidoSeleccionado.Grupo</span>
+                    </div>
+                    <div class="match-info-item">
+                        <span class="match-info-label">Fecha y hora Ecuador</span>
+                        <span class="match-info-value">@partidoSeleccionado.FechaHoraEcuador.ToString("dd MMM yyyy, HH:mm")</span>
+                    </div>
+                    <div class="match-info-item">
+                        <span class="match-info-label">Fecha y hora UTC</span>
+                        <span class="match-info-value">@partidoSeleccionado.FechaHoraUtc.ToString("dd MMM yyyy, HH:mm")</span>
+                    </div>
+                    <div class="match-info-item">
+                        <span class="match-info-label">Sede</span>
+                        <span class="match-info-value">@partidoSeleccionado.SedeNombre</span>
+                    </div>
+                    <div class="match-info-item">
+                        <span class="match-info-label">Ciudad</span>
+                        <span class="match-info-value">@partidoSeleccionado.Ciudad</span>
+                    </div>
+                    <div class="match-info-item">
+                        <span class="match-info-label">País</span>
+                        <span class="match-info-value">@partidoSeleccionado.Pais</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           6. CUOTAS DE PREDICCIÓN
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Predicción" Title="Cuotas del partido" />
+
+                <div class="match-odds-grid">
+                    <div class="match-odd-card">
+                        <span class="match-info-label">Local</span>
+                        <span class="match-info-value">@cuotasPorDefecto.Local.ToString("0.00")</span>
+                    </div>
+                    <div class="match-odd-card">
+                        <span class="match-info-label">Empate</span>
+                        <span class="match-info-value">@cuotasPorDefecto.Empate.ToString("0.00")</span>
+                    </div>
+                    <div class="match-odd-card">
+                        <span class="match-info-label">Visitante</span>
+                        <span class="match-info-value">@cuotasPorDefecto.Visitante.ToString("0.00")</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           7. ACCIONES
+        ============================================================ *@
+        <section class="page-section match-actions">
+            <div class="container match-actions-buttons">
+                <AppButton Href="/calendario" Variant="outline">Volver al calendario</AppButton>
+                <AppButton Href="/posiciones" Variant="outline">Ver posiciones</AppButton>
+
+                @if (!PartidoFinalizado())
+                {
+                    <AppButton Href="@($"/predicciones?partidoId={Id}")" Variant="primary">Pronosticar partido</AppButton>
+                }
+            </div>
+        </section>
+    }
+
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private PartidoDto? partidoSeleccionado;
+    private CuotasPartidoDto cuotasPorDefecto = new();
+
+    protected override void OnInitialized()
+    {
+        partidoSeleccionado = MockTournamentData.GetPartidoById(Id);
+        cuotasPorDefecto = MockUtnGolCoinData.GetCuotasPorDefecto();
+    }
+
+    private bool PartidoFinalizado() =>
+        partidoSeleccionado is not null && partidoSeleccionado.Estado == "FINALIZADO";
+
+    private string GetScoreText(int? goles) =>
+        goles.HasValue ? goles.Value.ToString() : "-";
+
+    private string GetEstadoDescripcion()
+    {
+        if (partidoSeleccionado is null)
+        {
+            return string.Empty;
+        }
+
+        return partidoSeleccionado.Estado switch
+        {
+            "PROGRAMADO" => "El partido aún no inicia.",
+            "EN_JUEGO" => "El partido se encuentra en juego.",
+            "FINALIZADO" => "Resultado oficial registrado.",
+            _ => string.Empty
+        };
+    }
+
+    private string GetSubtitleText()
+    {
+        if (partidoSeleccionado is null)
+        {
+            return string.Empty;
+        }
+
+        return $"Grupo {partidoSeleccionado.Grupo} · {partidoSeleccionado.Fase} · {partidoSeleccionado.SedeNombre} · {partidoSeleccionado.Estado}";
+    }
+}

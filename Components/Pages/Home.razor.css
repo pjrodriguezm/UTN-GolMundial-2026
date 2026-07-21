@@ -1,0 +1,340 @@
+/* ===================================================================
+   Home.razor.css
+   Layout de la Home pública: hero, grids de estadísticas y partidos,
+   sección UTNGolCoin, ranking preview y CTA final.
+=================================================================== */
+
+.home-page {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ================================================================
+   1. HERO
+================================================================ */
+.home-hero {
+    position: relative;
+    padding-top: var(--space-3xl);
+    padding-bottom: var(--space-3xl);
+    background:
+        radial-gradient(ellipse 800px 420px at 50% -10%, rgba(229, 9, 20, 0.22), transparent 65%),
+        linear-gradient(180deg, var(--color-black-secondary), var(--color-black-main));
+    border-bottom: 1px solid var(--color-gray-dark);
+    overflow: hidden;
+}
+
+.home-hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-md);
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.home-hero-eyebrow {
+    color: var(--color-red-main);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+}
+
+.home-hero-title {
+    color: var(--color-white);
+    font-size: var(--fs-3xl);
+    font-weight: var(--fw-black);
+    letter-spacing: -0.02em;
+    line-height: var(--lh-tight);
+    margin: 0;
+}
+
+.home-hero-subtitle {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-md);
+    line-height: var(--lh-relaxed);
+    max-width: 560px;
+    margin: 0;
+}
+
+.home-hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    margin-top: var(--space-sm);
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   2. ESTADÍSTICAS RÁPIDAS
+================================================================ */
+.home-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+}
+
+/* ================================================================
+   3. PARTIDOS DESTACADOS
+================================================================ */
+.featured-matches-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+}
+
+.home-section-action {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-xl);
+}
+
+/* ================================================================
+   4. SECCIÓN UTNGOLCOIN
+================================================================ */
+.utncoin-section {
+    background-color: var(--color-black-secondary);
+    border-top: 1px solid var(--color-gray-dark);
+    border-bottom: 1px solid var(--color-gray-dark);
+}
+
+.utncoin-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--space-2xl);
+    align-items: center;
+}
+
+.utncoin-text {
+    color: var(--color-gray-light);
+    font-size: var(--fs-base);
+    line-height: var(--lh-relaxed);
+}
+
+.utncoin-text strong {
+    color: var(--color-red-main);
+}
+
+.utncoin-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    list-style: none;
+    margin: var(--space-md) 0 0;
+    padding: 0;
+}
+
+.utncoin-list li {
+    position: relative;
+    padding-left: var(--space-lg);
+    color: var(--color-gray-muted);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-normal);
+}
+
+.utncoin-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-red-main), var(--color-red-dark));
+}
+
+.utncoin-wallet {
+    display: flex;
+    justify-content: center;
+}
+
+/* ================================================================
+   5. RANKING PREVIEW
+================================================================ */
+.ranking-preview {
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    overflow: hidden;
+}
+
+.ranking-preview-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ranking-preview-item {
+    display: grid;
+    grid-template-columns: 48px 1.5fr 1fr 1fr 70px;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--color-gray-dark);
+    transition: background-color var(--transition-fast);
+}
+
+.ranking-preview-item:last-child {
+    border-bottom: none;
+}
+
+.ranking-preview-item:hover {
+    background-color: rgba(229, 9, 20, 0.06);
+}
+
+.ranking-preview-position {
+    color: var(--color-red-main);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-black);
+}
+
+.ranking-preview-user {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-width: 0;
+}
+
+.ranking-preview-name {
+    color: var(--color-white);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ranking-preview-username {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+}
+
+.ranking-preview-saldo {
+    color: var(--color-white);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+}
+
+.ranking-preview-aciertos {
+    color: var(--color-gray-light);
+    font-size: var(--fs-sm);
+}
+
+.ranking-preview-pct {
+    color: var(--color-red-main);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+    text-align: right;
+}
+
+/* ================================================================
+   6. CTA FINAL
+================================================================ */
+.home-cta {
+    background:
+        radial-gradient(ellipse 700px 360px at 50% 110%, rgba(229, 9, 20, 0.2), transparent 65%),
+        linear-gradient(180deg, var(--color-black-main), var(--color-black-secondary));
+    border-top: 1px solid var(--color-gray-dark);
+}
+
+.home-cta-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-lg);
+}
+
+.home-cta-title {
+    color: var(--color-white);
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-black);
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+.home-cta-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+@media (max-width: 992px) {
+    .home-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .featured-matches-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .utncoin-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-xl);
+    }
+
+    .ranking-preview-item {
+        grid-template-columns: 40px 1.3fr 1fr 60px;
+    }
+
+    .ranking-preview-aciertos {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .home-hero-title {
+        font-size: var(--fs-2xl);
+    }
+
+    .home-hero-subtitle {
+        font-size: var(--fs-base);
+    }
+
+    .featured-matches-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .home-hero {
+        padding-top: var(--space-2xl);
+        padding-bottom: var(--space-2xl);
+    }
+
+    .home-hero-title {
+        font-size: var(--fs-xl);
+    }
+
+    .home-hero-actions,
+    .home-cta-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .home-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ranking-preview-item {
+        grid-template-columns: 32px 1fr 60px;
+        padding: var(--space-sm) var(--space-md);
+    }
+
+    .ranking-preview-saldo {
+        display: none;
+    }
+
+    .home-cta-title {
+        font-size: var(--fs-xl);
+    }
+}

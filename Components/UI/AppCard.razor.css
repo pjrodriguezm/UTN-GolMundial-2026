@@ -1,0 +1,150 @@
+/* ===================================================================
+   AppCard.razor.css
+   Tarjeta reutilizable: encabezado, cuerpo, pie y variantes
+=================================================================== */
+
+.app-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    overflow: hidden;
+    transition: transform var(--transition-base), box-shadow var(--transition-base),
+        border-color var(--transition-base);
+}
+
+.app-card-hoverable:hover {
+    transform: translateY(-4px);
+    border-color: rgba(229, 9, 20, 0.5);
+    box-shadow: var(--shadow-lg), var(--shadow-red);
+}
+
+/* ---------- Encabezado ---------- */
+.app-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-lg) var(--space-lg) var(--space-sm);
+}
+
+.app-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--color-red-main), var(--color-red-dark));
+    color: var(--color-white);
+    font-size: var(--fs-md);
+    flex-shrink: 0;
+    box-shadow: var(--shadow-red);
+}
+
+.app-card-header-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-width: 0;
+}
+
+.app-card-title {
+    color: var(--color-white);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-bold);
+    margin: 0;
+    line-height: var(--lh-tight);
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.app-card-subtitle {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-sm);
+    margin: 0;
+    line-height: var(--lh-normal);
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* ---------- Cuerpo ---------- */
+.app-card-body {
+    padding: var(--space-lg);
+    color: var(--color-gray-light);
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.app-card-header + .app-card-body {
+    padding-top: 0;
+}
+
+/* ---------- Pie ---------- */
+.app-card-footer {
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-secondary);
+}
+
+/* ---------- Variantes ---------- */
+.app-card-highlight {
+    border-color: rgba(229, 9, 20, 0.45);
+    background: linear-gradient(160deg, var(--color-black-card) 60%, rgba(229, 9, 20, 0.08));
+}
+
+.app-card-match {
+    border-left: 3px solid var(--color-red-main);
+}
+
+.app-card-wallet {
+    background: linear-gradient(150deg, var(--color-black-card), var(--color-black-secondary));
+}
+
+.app-card-wallet .app-card-icon {
+    background: linear-gradient(135deg, var(--color-white), var(--color-gray-light));
+    color: var(--color-red-dark);
+}
+
+.app-card-ranking .app-card-icon {
+    background: linear-gradient(135deg, var(--color-gray-dark), var(--color-black-secondary));
+    color: var(--color-red-main);
+    border: 1px solid var(--color-red-main);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .app-card-header {
+        padding: var(--space-md) var(--space-md) var(--space-xs);
+    }
+
+    .app-card-body {
+        padding: var(--space-md);
+    }
+
+    .app-card-footer {
+        padding: var(--space-sm) var(--space-md);
+    }
+}
+
+@media (max-width: 576px) {
+    .app-card-header {
+        padding: var(--space-sm) var(--space-sm) var(--space-2xs);
+    }
+
+    .app-card-body {
+        padding: var(--space-sm);
+    }
+
+    .app-card-footer {
+        padding: var(--space-xs) var(--space-sm);
+    }
+
+    .app-card-icon {
+        width: 34px;
+        height: 34px;
+        font-size: var(--fs-base);
+    }
+}

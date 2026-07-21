@@ -1,0 +1,87 @@
+@* ===================================================================
+   WalletSummaryCard.razor
+   Resumen de la billetera UTNGolCoin: saldo, mini estadísticas y acciones.
+=================================================================== *@
+
+@using GolMundial2026.Public.Models.UTNGolCoin
+
+<div class="@CssClasses">
+    @if (Wallet is null)
+    {
+        <p class="wallet-summary-empty">Billetera no disponible</p>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(UserName))
+        {
+            <p class="wallet-summary-user">@UserName</p>
+        }
+
+        <div class="wallet-summary-balance">
+            <span class="wallet-summary-balance-value">@Wallet.Saldo.ToString("0.00")</span>
+            <span class="wallet-summary-balance-currency">@Wallet.Moneda</span>
+        </div>
+
+        <p class="wallet-summary-updated">
+            Última actualización: @Wallet.UltimaActualizacion.ToString("dd MMM yyyy, HH:mm")
+        </p>
+
+        <div class="wallet-summary-stats">
+            <div class="wallet-summary-stat">
+                <span class="wallet-summary-stat-value">@PrediccionesRealizadas</span>
+                <span class="wallet-summary-stat-label">Predicciones</span>
+            </div>
+            <div class="wallet-summary-stat">
+                <span class="wallet-summary-stat-value">@Aciertos</span>
+                <span class="wallet-summary-stat-label">Aciertos</span>
+            </div>
+            <div class="wallet-summary-stat">
+                <span class="wallet-summary-stat-value">@PorcentajeAcierto.ToString("0.0")%</span>
+                <span class="wallet-summary-stat-label">% Acierto</span>
+            </div>
+        </div>
+
+        <p class="wallet-summary-disclaimer">
+            UTNGolCoin es una moneda ficticia académica sin valor monetario real.
+        </p>
+
+        @if (ShowActions)
+        {
+            <div class="wallet-summary-actions">
+                <AppButton Href="@WalletHref" Variant="primary" Size="small">Ver billetera</AppButton>
+                <AppButton Href="@PredictionsHref" Variant="outline" Size="small">Mis predicciones</AppButton>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public WalletDto? Wallet { get; set; }
+    [Parameter] public string UserName { get; set; } = "";
+    [Parameter] public int PrediccionesRealizadas { get; set; } = 0;
+    [Parameter] public int Aciertos { get; set; } = 0;
+    [Parameter] public bool ShowActions { get; set; } = true;
+    [Parameter] public string WalletHref { get; set; } = "/billetera";
+    [Parameter] public string PredictionsHref { get; set; } = "/mis-predicciones";
+    [Parameter] public string CssClass { get; set; } = "";
+
+    private decimal PorcentajeAcierto =>
+        PrediccionesRealizadas > 0
+            ? Aciertos * 100m / PrediccionesRealizadas
+            : 0m;
+
+    private string CssClasses
+    {
+        get
+        {
+            var classes = new List<string> { "wallet-summary-card" };
+
+            if (!string.IsNullOrWhiteSpace(CssClass))
+            {
+                classes.Add(CssClass);
+            }
+
+            return string.Join(" ", classes);
+        }
+    }
+}

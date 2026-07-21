@@ -1,0 +1,125 @@
+@* ===================================================================
+   Header.razor
+   Encabezado público/dinámico: menú público fijo (5 enlaces) siempre
+   visible, y bloque de usuario con menú desplegable propio (sin
+   Bootstrap, sin JavaScript) cuando hay sesión activa.
+=================================================================== *@
+
+@using GolMundial2026.Public.Authentication
+@using GolMundial2026.Public.Components.UI
+
+@inject AuthStateService AuthStateService
+@inject NavigationManager NavigationManager
+@implements IDisposable
+
+<header class="site-header">
+    <div class="container header-container">
+
+        <a href="/" class="header-brand">
+            <span class="header-logo" aria-hidden="true">⚽</span>
+            <span class="header-brand-text">
+                GolMundial<span class="header-brand-year">2026</span>
+            </span>
+        </a>
+
+        <input type="checkbox" id="header-nav-toggle" class="header-toggle-checkbox" />
+        <label for="header-nav-toggle" class="header-toggle-label" aria-label="Abrir menú de navegación">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+
+        <nav class="header-nav" aria-label="Navegación principal">
+            <NavLink class="header-link" href="/" Match="NavLinkMatch.All">Inicio</NavLink>
+            <NavLink class="header-link" href="/calendario">Calendario</NavLink>
+            <NavLink class="header-link" href="/posiciones">Posiciones</NavLink>
+            <NavLink class="header-link" href="/estadisticas">Estadísticas</NavLink>
+            <NavLink class="header-link" href="/ranking">Ranking</NavLink>
+
+            @if (!IsAuthenticated)
+            {
+                <div class="header-actions header-actions--mobile">
+                    <AppButton Href="/login" Variant="outline" Size="small">Login</AppButton>
+                    <AppButton Href="/registro" Variant="primary" Size="small">Registro</AppButton>
+                </div>
+            }
+        </nav>
+
+        <div class="header-actions">
+            @if (IsAuthenticated)
+            {
+                <div class="header-user-menu">
+                    <button type="button" class="header-user-toggle" @onclick="ToggleUserMenu">
+                        <span class="header-user-info">
+                            <span class="header-user-name">Hola, @session.Nombre</span>
+                            <span class="header-user-balance">Saldo: @session.SaldoActual.ToString("N2") UGC</span>
+                        </span>
+                        <span class="header-user-arrow @(isUserMenuOpen ? "header-user-arrow--open" : "")" aria-hidden="true">▾</span>
+                    </button>
+
+                    @if (isUserMenuOpen)
+                    {
+                        <div class="header-user-dropdown">
+                            <NavLink class="header-dropdown-link" href="/predicciones" @onclick="CloseUserMenu">Predicciones</NavLink>
+                            <NavLink class="header-dropdown-link" href="/mis-predicciones" @onclick="CloseUserMenu">Mis Predicciones</NavLink>
+                            <NavLink class="header-dropdown-link" href="/billetera" @onclick="CloseUserMenu">Billetera</NavLink>
+                            <NavLink class="header-dropdown-link" href="/historial" @onclick="CloseUserMenu">Historial</NavLink>
+                            <NavLink class="header-dropdown-link" href="/perfil" @onclick="CloseUserMenu">Perfil</NavLink>
+                            <AppButton Variant="ghost" CssClass="header-dropdown-logout" OnClick="LogoutAsync">Cerrar sesión</AppButton>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="header-actions--desktop">
+                    <AppButton Href="/login" Variant="outline" Size="small">Login</AppButton>
+                    <AppButton Href="/registro" Variant="primary" Size="small">Registro</AppButton>
+                </div>
+            }
+        </div>
+
+    </div>
+</header>
+
+@code {
+    private UserSession session = UserSession.Guest();
+    private bool isUserMenuOpen = false;
+
+    private bool IsAuthenticated => session.IsAuthenticated;
+
+    protected override void OnInitialized()
+    {
+        session = AuthStateService.GetSession();
+        AuthStateService.OnChange += HandleAuthStateChanged;
+    }
+
+    private void HandleAuthStateChanged()
+    {
+        session = AuthStateService.GetSession();
+        isUserMenuOpen = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleUserMenu()
+    {
+        isUserMenuOpen = !isUserMenuOpen;
+    }
+
+    private void CloseUserMenu()
+    {
+        isUserMenuOpen = false;
+    }
+
+    private async Task LogoutAsync()
+    {
+        await AuthStateService.LogoutAsync();
+        isUserMenuOpen = false;
+        NavigationManager.NavigateTo("/");
+    }
+
+    public void Dispose()
+    {
+        AuthStateService.OnChange -= HandleAuthStateChanged;
+    }
+}

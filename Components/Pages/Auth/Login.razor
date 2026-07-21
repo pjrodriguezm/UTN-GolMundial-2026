@@ -1,0 +1,85 @@
+@* ===================================================================
+   Login.razor
+   Login en modo demo: crea una sesión temporal en memoria mediante
+   AuthStateService.LoginDemoAsync(). Sin backend, sin JavaScript.
+=================================================================== *@
+
+@page "/login"
+@rendermode InteractiveServer
+
+@using GolMundial2026.Public.Authentication
+@using GolMundial2026.Public.Models.Auth
+@using GolMundial2026.Public.Components.UI
+
+@inject AuthStateService AuthStateService
+@inject NavigationManager NavigationManager
+
+<div class="login-page">
+    <div class="container">
+        @if (IsAuthenticated)
+        {
+            <div class="login-card login-active-session">
+                <SectionTitle Eyebrow="Sesión activa"
+                              Title="Ya tienes una sesión activa."
+                              Align="center" />
+
+                <div class="login-actions">
+                    <AppButton Href="/" Variant="primary">Volver al inicio</AppButton>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="login-card">
+                <div class="login-header">
+                    <SectionTitle Eyebrow="Acceso"
+                                  Title="Iniciar sesión"
+                                  Subtitle="Accede al modo demo para probar predicciones, billetera y ranking."
+                                  Align="center" />
+                </div>
+
+                <div class="login-form">
+                    <div class="login-field">
+                        <label class="login-label" for="login-username">Username</label>
+                        <input id="login-username"
+                               class="login-input"
+                               type="text"
+                               placeholder="Tu usuario"
+                               @bind="loginRequest.Username" />
+                    </div>
+
+                    <div class="login-field">
+                        <label class="login-label" for="login-password">Password</label>
+                        <input id="login-password"
+                               class="login-input"
+                               type="password"
+                               placeholder="Tu contraseña"
+                               @bind="loginRequest.Password" />
+                    </div>
+                </div>
+
+                <div class="login-actions">
+                    <AppButton Variant="primary" OnClick="LoginDemoAsync">Iniciar sesión demo</AppButton>
+                    <AppButton Variant="secondary" OnClick="LoginDemoAsync">Entrar como usuario de prueba</AppButton>
+                    <AppButton Href="/registro" Variant="outline">Crear cuenta</AppButton>
+                </div>
+
+                <p class="login-demo-note">
+                    Modo demo: no se conecta a backend. Se usa una sesión temporal en memoria.
+                </p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private LoginRequest loginRequest = new();
+
+    private bool IsAuthenticated => AuthStateService.IsAuthenticated();
+
+    private async Task LoginDemoAsync()
+    {
+        await AuthStateService.LoginDemoAsync();
+        NavigationManager.NavigateTo("/");
+    }
+}

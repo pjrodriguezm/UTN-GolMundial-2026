@@ -1,0 +1,260 @@
+@* ===================================================================
+   TransactionsHistory.razor
+   Historial completo de transacciones UTNGolCoin en modo demo.
+   Lee del mismo DemoUtnGolCoinStateService (Scoped) que /billetera
+   y /predicciones, por lo que refleja los movimientos de la sesión.
+=================================================================== *@
+
+@page "/historial"
+@rendermode InteractiveServer
+
+@using System
+@using System.Linq
+@using GolMundial2026.Public.Authentication
+@using GolMundial2026.Public.Services.Demo
+@using GolMundial2026.Public.Models.UTNGolCoin
+@using GolMundial2026.Public.Components.UI
+
+@inject AuthStateService AuthStateService
+@inject DemoUtnGolCoinStateService DemoUtnGolCoinStateService
+
+<div class="transactions-page">
+
+    @if (!IsAuthenticated())
+    {
+        @* ============================================================
+           1. USUARIO NO AUTENTICADO
+        ============================================================ *@
+        <section class="page-section transactions-guest">
+            <div class="container">
+                <EmptyState Icon="🔒"
+                            Title="Debes iniciar sesión"
+                            Description="Inicia sesión en modo demo para consultar tu historial de transacciones.">
+                    <ChildContent>
+                        <div class="transactions-guest-actions">
+                            <AppButton Href="/login" Variant="primary">Iniciar sesión</AppButton>
+                            <AppButton Href="/registro" Variant="outline">Crear cuenta</AppButton>
+                        </div>
+                    </ChildContent>
+                </EmptyState>
+            </div>
+        </section>
+    }
+    else
+    {
+        @* ============================================================
+           A. ENCABEZADO
+        ============================================================ *@
+        <section class="transactions-header page-section">
+            <div class="container">
+                <SectionTitle Eyebrow="Historial UTNGolCoin"
+                              Title="Movimientos de tu billetera"
+                              Subtitle="Consulta bonos, predicciones, premios y movimientos registrados en el modo demo." />
+            </div>
+        </section>
+
+        @* ============================================================
+           B. ESTADÍSTICAS SUPERIORES
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <div class="transactions-stats-grid">
+                    <StatCard Icon="📜" Title="Total transacciones" Value="@transacciones.Count.ToString()" Variant="dark" />
+                    <StatCard Icon="⬆️" Title="Ingresos" Value="@($"{GetTotalIncome():0.00} UGC")" Variant="red" />
+                    <StatCard Icon="⬇️" Title="Egresos" Value="@($"{GetTotalOutcome():0.00} UGC")" Variant="dark" />
+                    <StatCard Icon="🪙" Title="Saldo actual" Value="@($"{DemoUtnGolCoinStateService.GetSaldo():0.00} UGC")" Variant="red" />
+                </div>
+            </div>
+        </section>
+
+        @* ============================================================
+           C. FILTROS
+        ============================================================ *@
+        <section class="page-section">
+            <div class="container">
+                <div class="transactions-filters-card">
+                    <div class="transactions-filters-grid">
+                        <input type="search"
+                               class="transactions-search"
+                               placeholder="Buscar descripción o tipo..."
+                               @bind="searchTerm"
+                               @bind:event="oninput" />
+
+                        <select class="transactions-select" @bind="selectedType">
+                            <option value="TODOS">Todos los tipos</option>
+                            <option value="BONO_BIENVENIDA">BONO_BIENVENIDA</option>
+                            <option value="PREDICCION">PREDICCION</option>
+                            <option value="PREMIO">PREMIO</option>
+                            <option value="BONO_DIARIO">BONO_DIARIO</option>
+                        </select>
+
+                        <select class="transactions-select" @bind="selectedOrder">
+                            <option value="RECIENTES">Más recientes</option>
+                            <option value="ANTIGUAS">Más antiguas</option>
+                            <option value="MONTO_MAYOR">Monto mayor</option>
+                            <option value="MONTO_MENOR">Monto menor</option>
+                        </select>
+
+                        <AppButton Variant="ghost" Size="medium" OnClick="ClearFilters">Limpiar filtros</AppButton>
+                    </div>
+                </div>
+
+                @{
+                    var filteredTransactions = GetFilteredTransactions().ToList();
+                }
+
+                @* ========================================================
+                   D. LISTA DE TRANSACCIONES / E. ESTADOS VACÍOS
+                ======================================================== *@
+                @if (transacciones.Count == 0)
+                {
+                    <EmptyState Icon="💳"
+                                Title="No hay transacciones"
+                                Description="Todavía no existen movimientos en tu billetera." />
+                }
+                else if (filteredTransactions.Count == 0)
+                {
+                    <EmptyState Icon="🔎"
+                                Title="No se encontraron movimientos"
+                                Description="Prueba cambiando los filtros de búsqueda." />
+                }
+                else
+                {
+                    <div class="transactions-list">
+                        @foreach (var transaccion in filteredTransactions)
+                        {
+                            <div class="transaction-card">
+                                <div class="transaction-main">
+                                    <StatusBadge Text="@transaccion.Tipo"
+                                                 Status="@GetTransactionStatus(transaccion.Tipo)"
+                                                 Size="small"
+                                                 CssClass="transaction-type" />
+                                    <div>
+                                        <p class="transaction-description">@transaccion.Descripcion</p>
+                                        <p class="transaction-date">@transaccion.FechaHoraUtc.ToString("dd MMM yyyy, HH:mm")</p>
+                                    </div>
+                                </div>
+
+                                <div class="transaction-figures">
+                                    <span class="transaction-amount @GetAmountClass(transaccion.Monto)">
+                                        @FormatAmount(transaccion.Monto) UGC
+                                    </span>
+                                    <span class="transaction-balance">
+                                        Saldo: @transaccion.SaldoDespues.ToString("0.00") UGC
+                                    </span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        @* ============================================================
+           F. ACCIONES INFERIORES
+        ============================================================ *@
+        <section class="page-section transactions-actions">
+            <div class="container transactions-actions-buttons">
+                <AppButton Href="/billetera" Variant="outline">Ver billetera</AppButton>
+                <AppButton Href="/predicciones" Variant="primary">Hacer predicción</AppButton>
+                <AppButton Href="/mis-predicciones" Variant="outline">Mis predicciones</AppButton>
+                <AppButton Href="/ranking" Variant="outline">Ver ranking</AppButton>
+            </div>
+        </section>
+    }
+
+</div>
+
+@code {
+    private UserSession currentSession = UserSession.Guest();
+    private List<TransaccionDto> transacciones = new();
+
+    private string searchTerm = "";
+    private string selectedType = "TODOS";
+    private string selectedOrder = "RECIENTES";
+
+    protected override void OnInitialized()
+    {
+        LoadData();
+    }
+
+    protected override void OnParametersSet()
+    {
+        LoadData();
+    }
+
+    private void LoadData()
+    {
+        currentSession = AuthStateService.GetSession();
+
+        if (currentSession.IsAuthenticated)
+        {
+            transacciones = DemoUtnGolCoinStateService.GetTransacciones();
+        }
+    }
+
+    private bool IsAuthenticated() => currentSession.IsAuthenticated;
+
+    private IEnumerable<TransaccionDto> GetFilteredTransactions()
+    {
+        var query = transacciones
+            .Where(MatchesSearch)
+            .Where(t => selectedType == "TODOS" || t.Tipo == selectedType);
+
+        return selectedOrder switch
+        {
+            "ANTIGUAS" => query.OrderBy(t => t.FechaHoraUtc),
+            "MONTO_MAYOR" => query.OrderByDescending(t => t.Monto),
+            "MONTO_MENOR" => query.OrderBy(t => t.Monto),
+            _ => query.OrderByDescending(t => t.FechaHoraUtc)
+        };
+    }
+
+    private bool MatchesSearch(TransaccionDto transaccion)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return true;
+        }
+
+        var term = searchTerm.Trim().ToLowerInvariant();
+
+        return Contains(transaccion.Tipo, term) || Contains(transaccion.Descripcion, term);
+    }
+
+    private static bool Contains(string? value, string term) =>
+        !string.IsNullOrEmpty(value) && value.ToLowerInvariant().Contains(term);
+
+    private void ClearFilters()
+    {
+        searchTerm = "";
+        selectedType = "TODOS";
+        selectedOrder = "RECIENTES";
+    }
+
+    private decimal GetTotalIncome() =>
+        transacciones
+            .Where(t => t.Monto > 0)
+            .Sum(t => t.Monto);
+
+    private decimal GetTotalOutcome() =>
+        transacciones
+            .Where(t => t.Monto < 0)
+            .Sum(t => Math.Abs(t.Monto));
+
+    private string FormatAmount(decimal monto) =>
+        monto >= 0 ? $"+{monto:0.00}" : monto.ToString("0.00");
+
+    private string GetAmountClass(decimal monto) =>
+        monto >= 0 ? "transaction-positive" : "transaction-negative";
+
+    private string GetTransactionStatus(string tipo) =>
+        tipo switch
+        {
+            "PREMIO" => "success",
+            "BONO_BIENVENIDA" => "info",
+            "BONO_DIARIO" => "info",
+            "PREDICCION" => "warning",
+            _ => "default"
+        };
+}

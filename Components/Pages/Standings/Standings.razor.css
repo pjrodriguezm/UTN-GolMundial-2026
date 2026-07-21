@@ -1,0 +1,223 @@
+/* ===================================================================
+   Standings.razor.css
+   Posiciones públicas: estadísticas, filtros de grupo y tablas
+=================================================================== */
+
+.standings-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.standings-header {
+    padding-bottom: var(--space-sm);
+}
+
+/* ================================================================
+   2. ESTADÍSTICAS SUPERIORES
+================================================================ */
+.standings-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+}
+
+/* ================================================================
+   3. FILTROS DE GRUPO
+================================================================ */
+.standings-filter-card {
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-gray-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    box-shadow: var(--shadow-md), var(--shadow-inset);
+    margin-bottom: var(--space-xl);
+}
+
+.standings-filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.standings-filter-list ::deep .app-button {
+    border-radius: var(--radius-pill);
+}
+
+/* ================================================================
+   4-5. TABLAS DE POSICIONES
+================================================================ */
+.standings-groups-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-lg);
+}
+
+.standings-group-card ::deep .app-card-body {
+    padding: 0;
+}
+
+.standings-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.standings-table thead {
+    background-color: var(--color-black-secondary);
+}
+
+.standings-table th {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-align: center;
+    padding: var(--space-sm);
+    border-bottom: 2px solid var(--color-red-main);
+    white-space: nowrap;
+}
+
+.standings-table th:nth-child(2) {
+    text-align: left;
+}
+
+.standings-table td {
+    color: var(--color-gray-light);
+    font-size: var(--fs-sm);
+    text-align: center;
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--color-gray-dark);
+    white-space: nowrap;
+}
+
+.standings-table tbody tr {
+    transition: background-color var(--transition-fast);
+}
+
+.standings-table tbody tr:hover {
+    background-color: rgba(229, 9, 20, 0.06);
+}
+
+.standings-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Primera posición destacada */
+.standings-table tbody tr.standings-row-first {
+    background-color: rgba(229, 9, 20, 0.1);
+}
+
+.standings-table tbody tr.standings-row-first td {
+    color: var(--color-white);
+    font-weight: var(--fw-semibold);
+}
+
+.standings-position {
+    color: var(--color-white);
+    font-weight: var(--fw-bold);
+}
+
+.standings-team {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.standings-team-code {
+    color: var(--color-white);
+    font-weight: var(--fw-bold);
+    font-size: var(--fs-xs);
+    background-color: var(--color-gray-dark);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+}
+
+.standings-team-name {
+    color: var(--color-gray-light);
+    font-size: var(--fs-sm);
+}
+
+.standings-qualified {
+    color: var(--color-red-main);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--color-red-main);
+    border-radius: var(--radius-pill);
+    padding: 1px var(--space-xs);
+}
+
+.standings-points {
+    color: var(--color-white);
+    font-weight: var(--fw-black);
+    font-size: var(--fs-md);
+}
+
+.standings-note {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    font-style: italic;
+    margin: 0;
+}
+
+/* ================================================================
+   7. ACCIONES INFERIORES
+================================================================ */
+.standings-actions {
+    border-top: 1px solid var(--color-gray-dark);
+    background-color: var(--color-black-secondary);
+}
+
+.standings-actions-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   Responsive
+================================================================ */
+@media (max-width: 1200px) {
+    .standings-groups-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 992px) {
+    .standings-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .standings-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .standings-filter-card {
+        padding: var(--space-sm) var(--space-md);
+    }
+
+    .standings-actions-buttons {
+        flex-direction: column;
+    }
+
+    .standings-actions-buttons ::deep .app-button {
+        width: 100%;
+    }
+}

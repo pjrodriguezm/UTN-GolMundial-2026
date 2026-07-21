@@ -1,0 +1,150 @@
+/* ===================================================================
+   UTN GolMundial 2026 · responsive.css
+   Ajustes responsive globales: contenedores, tipografía, tarjetas,
+   botones, badges y tablas. Los grids específicos de cada página
+   (filtros, listados, etc.) ya tienen su propio responsive en su
+   .razor.css aislado; este archivo cubre el comportamiento común
+   a toda la aplicación.
+=================================================================== */
+
+/* ---------- >= 1400px : escritorio grande ---------- */
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1360px;
+    }
+
+    .page-title {
+        font-size: var(--fs-3xl);
+    }
+}
+
+/* ---------- <= 1200px : escritorio estándar / laptop ---------- */
+@media (max-width: 1200px) {
+    .container {
+        max-width: 960px;
+    }
+
+    .page-title {
+        font-size: var(--fs-2xl);
+    }
+
+    .app-card {
+        padding: var(--space-md);
+    }
+}
+
+/* ---------- <= 992px : tablet horizontal ---------- */
+@media (max-width: 992px) {
+    .container {
+        max-width: 720px;
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
+    }
+
+    .page-section {
+        padding-top: var(--space-xl);
+        padding-bottom: var(--space-xl);
+    }
+
+    .page-title {
+        font-size: var(--fs-xl);
+    }
+
+    .page-subtitle {
+        font-size: var(--fs-base);
+    }
+
+    table th,
+    table td {
+        padding: var(--space-sm);
+        font-size: var(--fs-xs);
+    }
+}
+
+/* ---------- <= 768px : tablet vertical / móvil grande ---------- */
+@media (max-width: 768px) {
+    .container {
+        max-width: 100%;
+        padding-left: var(--space-sm);
+        padding-right: var(--space-sm);
+    }
+
+    h1 { font-size: var(--fs-2xl); }
+    h2 { font-size: var(--fs-xl); }
+    h3 { font-size: var(--fs-lg); }
+
+    .page-title {
+        font-size: var(--fs-lg);
+        margin-bottom: var(--space-md);
+    }
+
+    .app-card {
+        padding: var(--space-md);
+        border-radius: var(--radius-md);
+    }
+
+    /* Botones "de acción" (medium/large) ocupan el ancho disponible
+       en móvil para ser fáciles de tocar. Los botones "small"
+       (píldoras de filtro, íconos junto a texto, etc.) conservan su
+       ancho natural para no romper filas de controles compactos.
+       Cualquier .razor.css de página puede seguir afinando esto de
+       forma más específica vía ::deep sin conflicto, porque esas
+       reglas tienen mayor especificidad. */
+    .app-button-medium,
+    .app-button-large {
+        width: 100%;
+    }
+
+    /* Nota: las tablas de cada página ya están envueltas en su propio
+       contenedor con scroll horizontal (p. ej. ".standings-table-wrapper",
+       ".ranking-table-wrapper"), así que aquí solo se evita que el
+       contenido de las celdas se corte de forma abrupta. */
+    table th,
+    table td {
+        white-space: nowrap;
+    }
+}
+
+/* ---------- <= 576px : móvil pequeño ---------- */
+@media (max-width: 576px) {
+    .container {
+        padding-left: var(--space-xs);
+        padding-right: var(--space-xs);
+    }
+
+    .page-section {
+        padding-top: var(--space-lg);
+        padding-bottom: var(--space-lg);
+    }
+
+    h1 { font-size: var(--fs-xl); }
+    h2 { font-size: var(--fs-lg); }
+    h3 { font-size: var(--fs-md); }
+
+    .page-title {
+        font-size: var(--fs-md);
+    }
+
+    .page-subtitle {
+        font-size: var(--fs-sm);
+    }
+
+    .app-card {
+        padding: var(--space-sm);
+        border-radius: var(--radius-sm);
+    }
+
+    .app-button-small {
+        font-size: 0.7rem;
+        padding: var(--space-2xs) var(--space-sm);
+    }
+
+    .status-badge {
+        font-size: 0.65rem;
+    }
+
+    table th,
+    table td {
+        padding: var(--space-xs);
+    }
+}

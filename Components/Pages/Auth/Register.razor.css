@@ -1,0 +1,140 @@
+/* ===================================================================
+   Register.razor.css
+   Página de registro en modo demo: tarjeta centrada, formulario en
+   grid y bloque de errores visible
+=================================================================== */
+
+.register-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 320px);
+    padding: var(--space-2xl) 0;
+}
+
+.register-page .container {
+    display: flex;
+    justify-content: center;
+}
+
+.register-card {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    background-color: var(--color-black-card);
+    border: 1px solid var(--color-red-main);
+    border-radius: var(--radius-xl);
+    padding: var(--space-2xl);
+    box-shadow: var(--shadow-lg), var(--shadow-red);
+}
+
+.register-active-session {
+    align-items: center;
+    text-align: center;
+}
+
+.register-header {
+    text-align: center;
+}
+
+.register-header ::deep .section-title {
+    align-items: center;
+    text-align: center;
+    margin-bottom: 0;
+}
+
+/* ---------- Bloque de errores ---------- */
+.register-error-box {
+    background-color: rgba(229, 9, 20, 0.1);
+    border: 1px solid var(--color-red-main);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+}
+
+.register-error-box ul {
+    margin: 0;
+    padding-left: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+}
+
+.register-error-box li {
+    color: var(--color-white);
+    font-size: var(--fs-sm);
+}
+
+/* ---------- Formulario ---------- */
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-md);
+}
+
+.register-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+}
+
+.register-field:nth-child(3),
+.register-field:nth-child(4),
+.register-field:nth-child(5) {
+    grid-column: span 1;
+}
+
+.register-label {
+    color: var(--color-gray-light);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.register-input {
+    width: 100%;
+    border-color: rgba(229, 9, 20, 0.28);
+}
+
+.register-input:hover {
+    border-color: rgba(229, 9, 20, 0.5);
+}
+
+/* ---------- Acciones ---------- */
+.register-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.register-actions ::deep .app-button {
+    width: 100%;
+}
+
+/* ---------- Nota informativa ---------- */
+.register-note {
+    color: var(--color-gray-muted);
+    font-size: var(--fs-xs);
+    text-align: center;
+    line-height: var(--lh-relaxed);
+    margin: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 576px) {
+    .register-card {
+        padding: var(--space-xl) var(--space-lg);
+    }
+
+    .register-grid {
+        grid-template-columns: 1fr;
+    }
+}

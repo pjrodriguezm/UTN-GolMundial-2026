@@ -1,0 +1,270 @@
+@* ===================================================================
+   Statistics.razor
+   Estadísticas públicas por selección: filtros, tarjetas y líderes.
+   Usa exclusivamente datos mock (sin backend todavía).
+=================================================================== *@
+
+@page "/estadisticas"
+
+@using System.Linq
+@using GolMundial2026.Public.Data.Mock
+@using GolMundial2026.Public.Models.Tournament
+@using GolMundial2026.Public.Components.UI
+
+<div class="statistics-page">
+
+    @* ============================================================
+       1. ENCABEZADO DE PÁGINA
+    ============================================================ *@
+    <section class="statistics-header page-section">
+        <div class="container">
+            <SectionTitle Eyebrow="Estadísticas del torneo"
+                          Title="Rendimiento por selección"
+                          Subtitle="Analiza partidos jugados, victorias, goles, diferencia y puntos de cada equipo." />
+        </div>
+    </section>
+
+    @* ============================================================
+       2. ESTADÍSTICAS SUPERIORES
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="statistics-stats-grid">
+                <StatCard Icon="🌍" Title="Total selecciones" Value="@selecciones.Count.ToString()" Variant="dark" />
+                <StatCard Icon="⚽" Title="Goles anotados" Value="@GetTotalGoals().ToString()" Variant="default" />
+                <StatCard Icon="🔥" Title="Mejor ofensiva"
+                          Value="@(GetBestAttack()?.SeleccionNombre ?? "-")"
+                          Subtitle="@($"{GetBestAttack()?.Gf ?? 0} goles a favor")"
+                          Variant="red" />
+                <StatCard Icon="🛡" Title="Mejor defensa"
+                          Value="@(GetBestDefense()?.SeleccionNombre ?? "-")"
+                          Subtitle="@($"{GetBestDefense()?.Gc ?? 0} goles en contra")"
+                          Variant="dark" />
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       3. PANEL DE FILTROS
+    ============================================================ *@
+    <section class="page-section">
+        <div class="container">
+            <div class="statistics-filters-card">
+                <div class="statistics-filters-grid">
+                    <input type="search"
+                           class="statistics-search"
+                           placeholder="Buscar selección o código FIFA..."
+                           @bind="searchTerm"
+                           @bind:event="oninput" />
+
+                    <select class="statistics-select" @bind="selectedGroup">
+                        <option value="TODOS">Todos los grupos</option>
+                        @foreach (var grupo in grupos)
+                        {
+                            <option value="@grupo.Codigo">Grupo @grupo.Codigo</option>
+                        }
+                    </select>
+
+                    <select class="statistics-select" @bind="selectedOrder">
+                        <option value="PTS">Puntos</option>
+                        <option value="GF">Goles a favor</option>
+                        <option value="DG">Diferencia de gol</option>
+                        <option value="PG">Victorias</option>
+                        <option value="NOMBRE">Nombre</option>
+                    </select>
+
+                    <AppButton Variant="ghost" Size="medium" OnClick="ClearFilters">Limpiar filtros</AppButton>
+                </div>
+            </div>
+
+            @{
+                var filteredStats = GetFilteredStatistics().ToList();
+            }
+
+            <p class="statistics-results-info">
+                Mostrando @filteredStats.Count de @estadisticas.Count selecciones
+            </p>
+
+            @* ========================================================
+               4. VISTA PRINCIPAL + 5. RANKING ESTADÍSTICO
+            ======================================================== *@
+            <div class="statistics-layout">
+                <div class="statistics-grid">
+                    @if (filteredStats.Count == 0)
+                    {
+                        <EmptyState Icon="📈"
+                                    Title="No se encontraron estadísticas"
+                                    Description="Prueba cambiando los filtros de búsqueda." />
+                    }
+                    else
+                    {
+                        @foreach (var est in filteredStats)
+                        {
+                            <div class="statistics-card">
+                                <div class="statistics-card-header">
+                                    <span class="statistics-team-code">@est.CodigoFifa</span>
+                                    <div>
+                                        <p class="statistics-team-name">@est.SeleccionNombre</p>
+                                        <p class="statistics-team-group">Grupo @est.Grupo</p>
+                                    </div>
+                                </div>
+
+                                <div class="statistics-metrics">
+                                    <div class="statistics-metric">
+                                        <span class="statistics-metric-label">PJ</span>
+                                        <span class="statistics-metric-value">@est.Pj</span>
+                                    </div>
+                                    <div class="statistics-metric">
+                                        <span class="statistics-metric-label">PG</span>
+                                        <span class="statistics-metric-value">@est.Pg</span>
+                                    </div>
+                                    <div class="statistics-metric">
+                                        <span class="statistics-metric-label">PE</span>
+                                        <span class="statistics-metric-value">@est.Pe</span>
+                                    </div>
+                                    <div class="statistics-metric">
+                                        <span class="statistics-metric-label">PP</span>
+                                        <span class="statistics-metric-value">@est.Pp</span>
+                                    </div>
+                                    <div class="statistics-metric">
+                                        <span class="statistics-metric-label">GF</span>
+                                        <span class="statistics-metric-value">@est.Gf</span>
+                                    </div>
+                                    <div class="statistics-metric">
+                                        <span class="statistics-metric-label">GC</span>
+                                        <span class="statistics-metric-value">@est.Gc</span>
+                                    </div>
+                                    <div class="statistics-metric">
+                                        <span class="statistics-metric-label">DG</span>
+                                        <span class="statistics-metric-value">@est.Dg</span>
+                                    </div>
+                                    <div class="statistics-metric statistics-points">
+                                        <span class="statistics-metric-label">Pts</span>
+                                        <span class="statistics-metric-value">@est.Pts</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <aside class="statistics-leaders">
+                    <SectionTitle Eyebrow="Líderes" Title="Ranking estadístico" Align="left" />
+
+                    <AppCard Title="Más puntos" Icon="🏆" Variant="ranking" CssClass="statistics-leader-card">
+                        <ChildContent>
+                            <p class="statistics-leader-value">@(GetBestPoints()?.SeleccionNombre ?? "-")</p>
+                            <p class="statistics-leader-detail">@(GetBestPoints()?.Pts ?? 0) pts</p>
+                        </ChildContent>
+                    </AppCard>
+
+                    <AppCard Title="Más goles a favor" Icon="⚽" Variant="ranking" CssClass="statistics-leader-card">
+                        <ChildContent>
+                            <p class="statistics-leader-value">@(GetBestAttack()?.SeleccionNombre ?? "-")</p>
+                            <p class="statistics-leader-detail">@(GetBestAttack()?.Gf ?? 0) GF</p>
+                        </ChildContent>
+                    </AppCard>
+
+                    <AppCard Title="Mejor diferencia de gol" Icon="📊" Variant="ranking" CssClass="statistics-leader-card">
+                        <ChildContent>
+                            <p class="statistics-leader-value">@(GetBestGoalDifference()?.SeleccionNombre ?? "-")</p>
+                            <p class="statistics-leader-detail">@(GetBestGoalDifference()?.Dg ?? 0) DG</p>
+                        </ChildContent>
+                    </AppCard>
+
+                    <AppCard Title="Menos goles en contra" Icon="🛡" Variant="ranking" CssClass="statistics-leader-card">
+                        <ChildContent>
+                            <p class="statistics-leader-value">@(GetBestDefense()?.SeleccionNombre ?? "-")</p>
+                            <p class="statistics-leader-detail">@(GetBestDefense()?.Gc ?? 0) GC</p>
+                        </ChildContent>
+                    </AppCard>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    @* ============================================================
+       7. ACCIONES INFERIORES
+    ============================================================ *@
+    <section class="page-section statistics-actions">
+        <div class="container statistics-actions-buttons">
+            <AppButton Href="/calendario" Variant="outline">Ver calendario</AppButton>
+            <AppButton Href="/posiciones" Variant="outline">Ver posiciones</AppButton>
+            <AppButton Href="/ranking" Variant="outline">Ver ranking</AppButton>
+        </div>
+    </section>
+
+</div>
+
+@code {
+    private List<GrupoDto> grupos = new();
+    private List<SeleccionDto> selecciones = new();
+    private List<EstadisticaSeleccionDto> estadisticas = new();
+
+    private string searchTerm = "";
+    private string selectedGroup = "TODOS";
+    private string selectedOrder = "PTS";
+
+    protected override void OnInitialized()
+    {
+        grupos = MockTournamentData.GetGrupos();
+        selecciones = MockTournamentData.GetSelecciones();
+        estadisticas = MockTournamentData.GetEstadisticasSelecciones();
+    }
+
+    private IEnumerable<EstadisticaSeleccionDto> GetFilteredStatistics()
+    {
+        var query = estadisticas
+            .Where(MatchesSearch)
+            .Where(MatchesGroup);
+
+        return selectedOrder switch
+        {
+            "GF" => query.OrderByDescending(e => e.Gf),
+            "DG" => query.OrderByDescending(e => e.Dg),
+            "PG" => query.OrderByDescending(e => e.Pg),
+            "NOMBRE" => query.OrderBy(e => e.SeleccionNombre),
+            _ => query.OrderByDescending(e => e.Pts)
+        };
+    }
+
+    private bool MatchesSearch(EstadisticaSeleccionDto est)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return true;
+        }
+
+        var term = searchTerm.Trim().ToLowerInvariant();
+
+        return Contains(est.SeleccionNombre, term) || Contains(est.CodigoFifa, term);
+    }
+
+    private bool MatchesGroup(EstadisticaSeleccionDto est) =>
+        selectedGroup == "TODOS" || est.Grupo == selectedGroup;
+
+    private static bool Contains(string? value, string term) =>
+        !string.IsNullOrEmpty(value) && value.ToLowerInvariant().Contains(term);
+
+    private void ClearFilters()
+    {
+        searchTerm = "";
+        selectedGroup = "TODOS";
+        selectedOrder = "PTS";
+    }
+
+    private int GetTotalGoals() =>
+        estadisticas.Sum(e => e.Gf);
+
+    private EstadisticaSeleccionDto? GetBestAttack() =>
+        estadisticas.Count > 0 ? estadisticas.OrderByDescending(e => e.Gf).First() : null;
+
+    private EstadisticaSeleccionDto? GetBestDefense() =>
+        estadisticas.Count > 0 ? estadisticas.OrderBy(e => e.Gc).First() : null;
+
+    private EstadisticaSeleccionDto? GetBestGoalDifference() =>
+        estadisticas.Count > 0 ? estadisticas.OrderByDescending(e => e.Dg).First() : null;
+
+    private EstadisticaSeleccionDto? GetBestPoints() =>
+        estadisticas.Count > 0 ? estadisticas.OrderByDescending(e => e.Pts).First() : null;
+}

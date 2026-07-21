@@ -1,0 +1,175 @@
+@* ===================================================================
+   Register.razor
+   Registro en modo demo: valida el formulario en el frontend y crea
+   una sesión temporal en memoria mediante AuthStateService.LoginAsync().
+   Sin backend, sin JavaScript.
+=================================================================== *@
+
+@page "/registro"
+
+@using GolMundial2026.Public.Authentication
+@using GolMundial2026.Public.Models.Auth
+@using GolMundial2026.Public.Components.UI
+
+@inject AuthStateService AuthStateService
+@inject NavigationManager NavigationManager
+
+<div class="register-page">
+    <div class="container">
+        @if (IsAuthenticated)
+        {
+            <div class="register-card register-active-session">
+                <SectionTitle Eyebrow="Sesión activa"
+                              Title="Ya tienes una sesión activa."
+                              Align="center" />
+
+                <div class="register-actions">
+                    <AppButton Href="/" Variant="primary">Volver al inicio</AppButton>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="register-card">
+                <div class="register-header">
+                    <SectionTitle Eyebrow="Modo demo"
+                                  Title="Crear cuenta"
+                                  Subtitle="Regístrate en el modo demo y recibe 10 UTNGolCoin ficticias."
+                                  Align="center" />
+                </div>
+
+                @if (errores.Count > 0)
+                {
+                    <div class="register-error-box">
+                        <ul>
+                            @foreach (var error in errores)
+                            {
+                                <li>@error</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <div class="register-form">
+                    <div class="register-grid">
+                        <div class="register-field">
+                            <label class="register-label" for="register-username">Username</label>
+                            <input id="register-username"
+                                   class="register-input"
+                                   type="text"
+                                   placeholder="Elige un usuario"
+                                   @bind="registro.Username" />
+                        </div>
+
+                        <div class="register-field">
+                            <label class="register-label" for="register-nombre">Nombre</label>
+                            <input id="register-nombre"
+                                   class="register-input"
+                                   type="text"
+                                   placeholder="Tu nombre completo"
+                                   @bind="registro.Nombre" />
+                        </div>
+
+                        <div class="register-field">
+                            <label class="register-label" for="register-email">Email</label>
+                            <input id="register-email"
+                                   class="register-input"
+                                   type="email"
+                                   placeholder="tucorreo@ejemplo.com"
+                                   @bind="registro.Email" />
+                        </div>
+
+                        <div class="register-field">
+                            <label class="register-label" for="register-password">Password</label>
+                            <input id="register-password"
+                                   class="register-input"
+                                   type="password"
+                                   placeholder="Crea una contraseña"
+                                   @bind="registro.Password" />
+                        </div>
+
+                        <div class="register-field">
+                            <label class="register-label" for="register-confirm-password">Confirmar password</label>
+                            <input id="register-confirm-password"
+                                   class="register-input"
+                                   type="password"
+                                   placeholder="Repite la contraseña"
+                                   @bind="registro.ConfirmPassword" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="register-actions">
+                    <AppButton Variant="primary" OnClick="HandleRegister">Crear cuenta demo</AppButton>
+                    <AppButton Href="/login" Variant="outline">Ya tengo cuenta</AppButton>
+                </div>
+
+                <p class="register-note">
+                    Cada usuario nuevo recibe 10 UGC de bienvenida. UTNGolCoin es una moneda ficticia académica sin valor monetario real.
+                </p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private RegistroRequest registro = new();
+    private List<string> errores = new();
+
+    private bool IsAuthenticated => AuthStateService.IsAuthenticated();
+
+    private async Task HandleRegister()
+    {
+        errores = ValidarRegistro();
+
+        if (errores.Count > 0)
+        {
+            return;
+        }
+
+        var response = new AuthResponseDto
+        {
+            Token = "demo-token-registro",
+            UsuarioId = 2,
+            Username = registro.Username,
+            Nombre = registro.Nombre,
+            Rol = "USUARIO",
+            SaldoActual = 10m
+        };
+
+        await AuthStateService.LoginAsync(response, registro.Email);
+        NavigationManager.NavigateTo("/");
+    }
+
+    private List<string> ValidarRegistro()
+    {
+        var lista = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(registro.Username))
+        {
+            lista.Add("El usuario es requerido.");
+        }
+
+        if (string.IsNullOrWhiteSpace(registro.Nombre))
+        {
+            lista.Add("El nombre es requerido.");
+        }
+
+        if (string.IsNullOrWhiteSpace(registro.Email))
+        {
+            lista.Add("El correo electrónico es requerido.");
+        }
+
+        if (string.IsNullOrWhiteSpace(registro.Password))
+        {
+            lista.Add("La contraseña es requerida.");
+        }
+
+        if (registro.ConfirmPassword != registro.Password)
+        {
+            lista.Add("La confirmación de contraseña no coincide.");
+        }
+
+        return lista;
+    }
+}
